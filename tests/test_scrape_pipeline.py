@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 from datetime import datetime
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from tinysearch import to_prompt
 from tinysearch.config import normalize_config
@@ -915,22 +915,27 @@ class ScrapeFallbackFetcherTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(FetchUnavailableError):
             await self._scrape(_fake_html_forbidden, _fallback_returning(forbidden_again))
 
-    async def test_not_found_page_raises_fetch_unavailable(self) -> None:
+    async def test_not_found_page_raises_page_not_found(self) -> None:
         # A 404 with a full page of navigation text is still not the page.
-        with self.assertRaises(FetchUnavailableError) as ctx:
+        from tinysearch.services.scrape_service import PageNotFoundError
+
+        with self.assertRaises(PageNotFoundError) as ctx:
             await self._scrape(_fake_html_status(404, "Page not found"))
         self.assertIn("HTTP 404", str(ctx.exception))
 
     async def test_not_found_page_never_calls_fallback(self) -> None:
         # 404 and 410 mean the page is not there; a second fetch path cannot
         # return it, so the fallback is not asked.
+        from tinysearch.services.scrape_service import PageNotFoundError
+
         fallback = _fallback_returning()
-        with self.assertRaises(FetchUnavailableError):
+        with self.assertRaises(PageNotFoundError):
             await self._scrape(_fake_html_status(404, "Page not found"), fallback)
         self.assertEqual(fallback.calls, [])
 
     async def test_other_error_statuses_raise_fetch_unavailable(self) -> None:
-        for status in (400, 401, 410, 500, 502, 504):
+        # 404 and 410 raise PageNotFoundError instead (see the tests above).
+        for status in (400, 401, 500, 502, 504):
             with self.subTest(status=status), self.assertRaises(FetchUnavailableError):
                 await self._scrape(_fake_html_status(status, f"Error {status}"))
 
@@ -940,11 +945,13 @@ class ScrapeFallbackFetcherTests(unittest.IsolatedAsyncioTestCase):
                 result = await self._scrape(_fake_html_status(status, "Article"))
                 self.assertIn("Sentence 1", result.chunks[0]["text"])
 
-    async def test_fallback_that_answers_not_found_raises_fetch_unavailable(self) -> None:
+    async def test_fallback_that_answers_not_found_raises_page_not_found(self) -> None:
+        from tinysearch.services.scrape_service import PageNotFoundError
+
         not_found = await _fake_html_status(404, "Page not found")(
             url="https://example.com/x", user_query=None
         )
-        with self.assertRaises(FetchUnavailableError):
+        with self.assertRaises(PageNotFoundError):
             await self._scrape(_fake_html_forbidden, _fallback_returning(not_found))
 
     async def test_empty_page_uses_fallback_content(self) -> None:
@@ -1018,6 +1025,7 @@ class ScrapeErrorMapTests(unittest.TestCase):
                 "fetch_timeout",
                 "fetch_failed",
                 "fetch_unavailable",
+                "not_found",
                 "unsupported_document",
                 "empty_content",
             },
@@ -1025,6 +1033,55 @@ class ScrapeErrorMapTests(unittest.TestCase):
 
     def test_default_max_tokens(self) -> None:
         self.assertEqual(DEFAULT_SCRAPE_MAX_TOKENS, 4000)
+
+
+class ErrorPageAndDocumentTests(unittest.IsolatedAsyncioTestCase):
+    """An error page is never returned as content; documents are read as documents."""
+
+    def _page(self, status: int) -> AsyncMock:
+        return AsyncMock(return_value={
+            "final_url": "https://example.com/x", "html": "<p>Sorry</p>",
+            "markdown_raw": " ".join(["sorry this page could not be found"] * 20),
+            "metadata": {"status": status},
+        })
+
+    async def test_404_and_410_are_not_found(self) -> None:
+        from tinysearch.services.scrape_service import PageNotFoundError
+
+        for status in (404, 410):
+            with self.subTest(status), patch(
+                "tinysearch.pipelines.scrape.assert_url_is_fetchable", side_effect=lambda u, _b: u
+            ):
+                with self.assertRaises(PageNotFoundError):
+                    await run_scrape_pipeline("https://example.com/x", None, config={}, crawl_fn=self._page(status))
+
+    async def test_other_error_statuses_are_unavailable(self) -> None:
+        from tinysearch.services.scrape_service import FetchUnavailableError
+
+        for status in (401, 500, 502):
+            with self.subTest(status), patch(
+                "tinysearch.pipelines.scrape.assert_url_is_fetchable", side_effect=lambda u, _b: u
+            ):
+                with self.assertRaises(FetchUnavailableError):
+                    await run_scrape_pipeline("https://example.com/x", None, config={}, crawl_fn=self._page(status))
+
+    async def test_a_document_response_is_read_as_a_document(self) -> None:
+        from tinysearch.services.http_fetch_service import DocumentResponse
+
+        crawl = AsyncMock(side_effect=DocumentResponse("https://example.com/paper/123"))
+        seen: list[str] = []
+
+        def document(url: str) -> tuple[str, str]:
+            seen.append(url)
+            return "Attention is all you need. " * 20, "pdf"
+
+        with patch("tinysearch.pipelines.scrape.assert_url_is_fetchable", side_effect=lambda u, _b: u):
+            result = await run_scrape_pipeline(
+                "https://example.com/paper/123", None, config={}, crawl_fn=crawl, document_fn=document
+            )
+        self.assertEqual(seen, ["https://example.com/paper/123"])
+        self.assertIn("Attention", result.chunks[0]["text"])
+        self.assertEqual(result.title, "")
 
 
 if __name__ == "__main__":
