@@ -45,18 +45,24 @@ RUN --mount=type=cache,target=/root/.cache/uv --mount=from=uv,source=/uv,target=
     uv sync --locked --no-dev --no-install-project --extra server --extra telemetry
 
 # Only Chrome Headless Shell: TinySearch launches Chromium headless, which
-# Playwright never serves from full Chromium. Its system libraries are listed
-# here rather than taken from --with-deps, which installs what a windowed
-# Chromium needs (a virtual display, a software GPU stack, many fonts). One
-# font family is enough to lay pages out; text is read from the page, not drawn.
+# Playwright never serves from full Chromium. Its system libraries are
+# Playwright's Chromium list for this Debian release, installed here rather
+# than through --with-deps, which adds what a windowed Chromium needs (a virtual
+# display and many fonts). One font family is enough to lay pages out; text is
+# read from the page, not drawn. The build checks the shell's shared libraries
+# and stops with the names of any that are missing, so a Playwright upgrade
+# that needs a new library fails here, not at runtime.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-       libasound2t64 libatk1.0-0t64 libatspi2.0-0t64 libdbus-1-3 libexpat1 libgbm1 \
-       libglib2.0-0t64 libnspr4 libnss3 libx11-6 libxcb1 libxcomposite1 libxdamage1 \
-       libxext6 libxfixes3 libxkbcommon0 libxrandr2 fonts-liberation \
+       libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 \
+       libcups2t64 libdbus-1-3 libdrm2 libexpat1 libgbm1 libglib2.0-0t64 libnspr4 \
+       libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 \
+       libxfixes3 libxkbcommon0 libxrandr2 fonts-liberation \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /ms-playwright \
     && playwright install --only-shell chromium \
+    && missing="$(ldd /ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell | grep 'not found' || true)" \
+    && if [ -n "$missing" ]; then echo "Chrome Headless Shell is missing system libraries:" >&2; echo "$missing" >&2; exit 1; fi \
     && chmod -R a+rX /ms-playwright
 
 COPY . .
