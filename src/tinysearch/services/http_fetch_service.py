@@ -321,6 +321,62 @@ def script_share(html: str) -> float:
     return sum(len(block) for block in _SCRIPT_BLOCK_RE.findall(html)) / len(html)
 
 
+_STRING_LITERAL_RE = re.compile(r""""((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'""", re.DOTALL)
+_UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
+_PROSE_TOKEN_RE = re.compile(r"^[A-Za-z][a-z']*[.,;:!?)]?$")
+_PROSE_WORD_RE = re.compile(r"[^\W\d_]{3,}")
+_MIN_PROSE_TOKENS = 4
+_MIN_PROSE_SHARE = 0.7
+_MAX_STRING_NESTING = 3
+
+
+def _unescape_js(text: str) -> str:
+    text = _UNICODE_ESCAPE_RE.sub(lambda match: chr(int(match.group(1), 16)), text)
+    for escaped, plain in (("\\n", " "), ("\\t", " "), ('\\"', '"'), ("\\'", "'"), ("\\/", "/"), ("\\\\", "\\")):
+        text = text.replace(escaped, plain)
+    return text
+
+
+def _prose_strings(code: str, depth: int = 0) -> list[str]:
+    """String literals in script code or data that read as sentences.
+
+    Data a framework serializes into a string (JSON inside a JS string) is
+    searched again, so nested content is found too. Strings of identifiers,
+    paths or CSS class lists don't read as sentences and are left out.
+    """
+    found: list[str] = []
+    for match in _STRING_LITERAL_RE.finditer(code):
+        literal = match.group(1) if match.group(1) is not None else match.group(2)
+        text = _unescape_js(literal)
+        if depth < _MAX_STRING_NESTING and '"' in text:
+            found.extend(_prose_strings(text, depth + 1))
+        tokens = _TAG_RE.sub(" ", text).split()
+        if len(tokens) >= _MIN_PROSE_TOKENS and sum(
+            1 for token in tokens if _PROSE_TOKEN_RE.match(token)
+        ) >= _MIN_PROSE_SHARE * len(tokens):
+            found.append(" ".join(tokens))
+    return found
+
+
+def prose_words(text: str) -> set[str]:
+    """The distinct words of three or more letters in a text, lowercased."""
+    return {word.lower() for word in _PROSE_WORD_RE.findall(text)}
+
+
+def script_prose_words(html: str) -> set[str]:
+    """The distinct words of the sentences held in the HTML's inline scripts.
+
+    A page built in the browser carries its text there, as data its scripts
+    turn into the page; a page rendered on the server mostly repeats text the
+    HTML already shows.
+    """
+    words: set[str] = set()
+    for block in _SCRIPT_BLOCK_RE.findall(html):
+        for text in _prose_strings(block):
+            words |= prose_words(text)
+    return words
+
+
 def static_text_words(html: str) -> int:
     """Roughly how many words the HTML shows without running anything."""
     text = _NON_TEXT_BLOCK_RE.sub(" ", html)
