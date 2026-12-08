@@ -1,0 +1,1870 @@
+{
+  "summary": {
+    "pages": 65,
+    "pages_ok_in_both_modes": 47,
+    "skipped_queries": [
+      "postgres index types btree gin gist"
+    ],
+    "off": {
+      "fetch_median_s": 3.2313122909981757,
+      "fetch_p90_s": 5.9987248750112485,
+      "fetch_sum_s": 191.37075620399264,
+      "total_median_s": 4.106669000000693,
+      "total_sum_s": 229.1005491650285,
+      "outcomes": {
+        "ok": 47,
+        "FetchUnavailableError": 18
+      }
+    },
+    "on": {
+      "fetch_median_s": 1.0631746670114808,
+      "fetch_p90_s": 2.3138859159953427,
+      "fetch_sum_s": 67.00184433297545,
+      "total_median_s": 1.8208627079875441,
+      "total_sum_s": 102.847965330031,
+      "outcomes": {
+        "ok": 59,
+        "FetchUnavailableError": 6
+      }
+    },
+    "fetch_speedup": 2.856201319667377,
+    "total_speedup": 2.227565206855215,
+    "on_served_by": {
+      "http": 54,
+      "browser": 11
+    },
+    "on_share_served_by_http": 0.8307692307692308,
+    "escalation_reasons": {
+      "status_403": 7,
+      "too_little_text": 1,
+      "javascript_required": 1,
+      "script_built_page": 2
+    },
+    "plain_pages_kept_after_browser": {},
+    "http_coverage_median": 0.9847382087838007,
+    "http_coverage_min": 0.1863799283154122,
+    "http_pages_below_0_8_coverage": [
+      "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+      "https://www.akc.org/expert-advice/training/stop-puppy-biting/"
+    ],
+    "outcome_changed": [
+      {
+        "url": "https://www.bhg.com/gardening/yard/garden-care/ten-steps-to-beginning-a-garden/",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.marthastewart.com/8255311/how-start-vegetable-garden",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.thespruce.com/planning-and-starting-a-vegetable-garden-1403184",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.investopedia.com/ask/answers/111314/what-causes-inflation-and-does-anyone-gain-it.asp",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.investopedia.com/terms/i/inflation.asp",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.britannica.com/technology/printing-press",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.indeed.com/career-advice/resumes-cover-letters/how-to-write-a-cover-letter",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.4cornerresources.com/career-advice/how-to-write-cover-letter/",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.indeed.com/career-advice/resumes-cover-letters/how-to-format-a-cover-letter",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.dogster.com/dog-training/how-to-get-a-puppy-to-stop-biting/",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.petmd.com/dog/training/puppy-biting",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      },
+      {
+        "url": "https://www.loro.dev/",
+        "off": "FetchUnavailableError",
+        "on": "ok"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "query": "how do vaccines train the immune system",
+      "url": "https://www.cdc.gov/vaccines/basics/explaining-how-vaccines-work.html",
+      "coverage": 0.9676025917926566,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.3855037910107058,
+        "total_s": 4.297727875004057,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1409,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.555328707996523,
+        "total_s": 0.8164190410025185,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1338,
+        "error": ""
+      }
+    },
+    {
+      "query": "how do vaccines train the immune system",
+      "url": "https://www.sciencenewstoday.org/how-vaccines-train-the-immune-system",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.1003445420064963,
+        "total_s": 3.304875333007658,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1757,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.4759446669922909,
+        "total_s": 1.764708458998939,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1751,
+        "error": ""
+      }
+    },
+    {
+      "query": "how do vaccines train the immune system",
+      "url": "https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work",
+      "coverage": 0.9568627450980393,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 6.723342249999405,
+        "total_s": 6.973430625002948,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1398,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.7657294579985319,
+        "total_s": 0.9569406670052558,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1347,
+        "error": ""
+      }
+    },
+    {
+      "query": "how do vaccines train the immune system",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/how-vaccines-actually-work-a-simple-guide/art-80010453",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.6376008749939501,
+        "total_s": 0.6406045420008013,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 16,
+        "error": "https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/how-vaccines-actually-work-a-simple-guide/art-80010453 answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.7054872080043424,
+        "total_s": 0.8658136660087621,
+        "tier": "browser",
+        "escalation_reason": "status_403",
+        "browser_outcome": "",
+        "page_words": 16,
+        "error": "https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/how-vaccines-actually-work-a-simple-guide/art-80010453 answered HTTP 403; no readable copy of the page was available"
+      }
+    },
+    {
+      "query": "how do vaccines train the immune system",
+      "url": "https://distance.physiology.med.ufl.edu/about/articles/pharmacology/how-do-vaccines-work-a-simple-guide-to-the-immune-system-and-immunization/",
+      "coverage": 0.8956228956228957,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.9308519999904092,
+        "total_s": 4.252008957992075,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1541,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.46009866699751,
+        "total_s": 0.6982696250051958,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1302,
+        "error": ""
+      }
+    },
+    {
+      "query": "rust ownership and borrowing explained",
+      "url": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+      "coverage": 0.1863799283154122,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 0.7124540410004556,
+        "total_s": 0.8985321660002228,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1271,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.19960675000038464,
+        "total_s": 0.24605600000359118,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 85,
+        "error": ""
+      }
+    },
+    {
+      "query": "rust ownership and borrowing explained",
+      "url": "https://learningrust.org/lessons/06-ownership",
+      "coverage": 0.9930475086906141,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.2535500840021996,
+        "total_s": 4.561037749997922,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 5672,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 2.0569065419986146,
+        "total_s": 3.0781813749927096,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 5790,
+        "error": ""
+      }
+    },
+    {
+      "query": "rust ownership and borrowing explained",
+      "url": "https://rustify.rs/articles/rust-ownership-borrowing-explained",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 34.27466516599816,
+        "total_s": 34.88111562500126,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3559,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.0631746670114808,
+        "total_s": 1.5536131670087343,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3559,
+        "error": ""
+      }
+    },
+    {
+      "query": "rust ownership and borrowing explained",
+      "url": "https://www.zetcode.com/rust/ownership/",
+      "coverage": 0.987603305785124,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.670318625008804,
+        "total_s": 3.525829666003119,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 6253,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.4881025420036167,
+        "total_s": 2.8446530000073835,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 6187,
+        "error": ""
+      }
+    },
+    {
+      "query": "rust ownership and borrowing explained",
+      "url": "https://dev.to/leapcell/rust-ownership-and-borrowing-explained-22l6",
+      "coverage": 0.9210526315789473,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 1.8816506659932202,
+        "total_s": 2.171726500004297,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1568,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.6144729590014322,
+        "total_s": 1.1009761250024894,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1374,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to start a vegetable garden for beginners",
+      "url": "https://www.almanac.com/vegetable-gardening-for-beginners",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.7051152919884771,
+        "total_s": 0.7243277500092518,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 87,
+        "error": "https://www.almanac.com/vegetable-gardening-for-beginners answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.6607225409970852,
+        "total_s": 0.6648757090006256,
+        "tier": "browser",
+        "escalation_reason": "status_403",
+        "browser_outcome": "",
+        "page_words": 87,
+        "error": "https://www.almanac.com/vegetable-gardening-for-beginners answered HTTP 403; no readable copy of the page was available"
+      }
+    },
+    {
+      "query": "how to start a vegetable garden for beginners",
+      "url": "https://www.bhg.com/gardening/yard/garden-care/ten-steps-to-beginning-a-garden/",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.7230817500094417,
+        "total_s": 0.7271704580052756,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.bhg.com/gardening/yard/garden-care/ten-steps-to-beginning-a-garden/ answered HTTP 402; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.7113214589917334,
+        "total_s": 1.2494240419910057,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3608,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to start a vegetable garden for beginners",
+      "url": "https://www.marthastewart.com/8255311/how-start-vegetable-garden",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.6438611669873353,
+        "total_s": 0.6605104159971233,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.marthastewart.com/8255311/how-start-vegetable-garden answered HTTP 402; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.6606990000000224,
+        "total_s": 1.241459249999025,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2609,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to start a vegetable garden for beginners",
+      "url": "https://www.gardendesign.com/vegetables/how-to-start.html",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 1.5024663329968462,
+        "total_s": 2.2098482090077596,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2279,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.7328627500100993,
+        "total_s": 1.349567791010486,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2279,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to start a vegetable garden for beginners",
+      "url": "https://www.thespruce.com/planning-and-starting-a-vegetable-garden-1403184",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.6492220420041122,
+        "total_s": 0.6682949169917265,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.thespruce.com/planning-and-starting-a-vegetable-garden-1403184 answered HTTP 402; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.7721064589859452,
+        "total_s": 1.0574767919897567,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2166,
+        "error": ""
+      }
+    },
+    {
+      "query": "what causes inflation economics",
+      "url": "https://www.clevelandfed.org/center-for-inflation-research/inflation-explained-your-guide-to-inflation-basics/what-causes-inflation",
+      "coverage": 0.9650238473767886,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 4.343707624997478,
+        "total_s": 4.71858612500364,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2182,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.4970461249904474,
+        "total_s": 1.9333457079919754,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2018,
+        "error": ""
+      }
+    },
+    {
+      "query": "what causes inflation economics",
+      "url": "https://www.investopedia.com/ask/answers/111314/what-causes-inflation-and-does-anyone-gain-it.asp",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.6611247079999885,
+        "total_s": 0.677415917001781,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.investopedia.com/ask/answers/111314/what-causes-inflation-and-does-anyone-gain-it.asp answered HTTP 402; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.9224860839894973,
+        "total_s": 1.519018416001927,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3577,
+        "error": ""
+      }
+    },
+    {
+      "query": "what causes inflation economics",
+      "url": "https://www.economicshelp.org/macroeconomics/inflation/causes-inflation/",
+      "coverage": 0.9635036496350365,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.7939043329970445,
+        "total_s": 4.079341500008013,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1385,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.747707917005755,
+        "total_s": 2.173723500003689,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1307,
+        "error": ""
+      }
+    },
+    {
+      "query": "what causes inflation economics",
+      "url": "https://www.investopedia.com/terms/i/inflation.asp",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.7239321669912897,
+        "total_s": 0.7270363749994431,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.investopedia.com/terms/i/inflation.asp answered HTTP 402; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.8148434999893652,
+        "total_s": 1.7871772090002196,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4791,
+        "error": ""
+      }
+    },
+    {
+      "query": "what causes inflation economics",
+      "url": "https://www.ibonomics.org/articles/inflation-causes-effects-rising-prices",
+      "coverage": 0.9796806966618288,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.812230291994638,
+        "total_s": 3.3736300830059918,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3073,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.7047725419979542,
+        "total_s": 1.1705155829986325,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3031,
+        "error": ""
+      }
+    },
+    {
+      "query": "typescript generics tutorial",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html",
+      "coverage": 0.9942196531791907,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.191204957998707,
+        "total_s": 2.935895624992554,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4272,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.3350137500092387,
+        "total_s": 1.120698792001349,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4605,
+        "error": ""
+      }
+    },
+    {
+      "query": "typescript generics tutorial",
+      "url": "https://www.w3schools.com/typescript/typescript_basic_generics.php",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.0465600000025006,
+        "total_s": 3.542750499997055,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1001,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 3.1120486250001704,
+        "total_s": 3.684423250000691,
+        "tier": "browser",
+        "escalation_reason": "status_403",
+        "browser_outcome": "",
+        "page_words": 1002,
+        "error": ""
+      }
+    },
+    {
+      "query": "typescript generics tutorial",
+      "url": "https://www.typescripttutorial.net/typescript-tutorial/typescript-generics/",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.898266791002243,
+        "total_s": 3.298148374989978,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1157,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.33782766699732747,
+        "total_s": 0.6809349589893827,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1153,
+        "error": ""
+      }
+    },
+    {
+      "query": "typescript generics tutorial",
+      "url": "https://www.tutorialspoint.com/typescript/typescript_generics.htm",
+      "coverage": 0.9973190348525469,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.9136469579971163,
+        "total_s": 3.470768750004936,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1851,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.6150758750009118,
+        "total_s": 0.9921052499994403,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1838,
+        "error": ""
+      }
+    },
+    {
+      "query": "typescript generics tutorial",
+      "url": "https://www.geeksforgeeks.org/typescript/what-are-generics-in-typescript/",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 4.492251083007432,
+        "total_s": 4.770123458001763,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1163,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 4.008163666992914,
+        "total_s": 4.366601332993014,
+        "tier": "browser",
+        "escalation_reason": "too_little_text",
+        "browser_outcome": "",
+        "page_words": 1163,
+        "error": ""
+      }
+    },
+    {
+      "query": "how does a heat pump work in winter",
+      "url": "https://www.ecoflow.com/us/blog/how-heat-pump-works-in-winter",
+      "coverage": 0.9733656174334141,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 6.7486610829946585,
+        "total_s": 7.866874125000322,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3146,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.932429874999798,
+        "total_s": 2.4411533750098897,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3091,
+        "error": ""
+      }
+    },
+    {
+      "query": "how does a heat pump work in winter",
+      "url": "https://aircondlounge.com/how-heat-pump-work-in-winter/",
+      "coverage": 0.9949109414758269,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.7126805000007153,
+        "total_s": 5.38933720899513,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1182,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.872114750003675,
+        "total_s": 1.255532166993362,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1177,
+        "error": ""
+      }
+    },
+    {
+      "query": "how does a heat pump work in winter",
+      "url": "https://appliancemastery.com/how-does-a-heat-pump-work-in-winter/",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.9060168330033775,
+        "total_s": 0.9094465419912012,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 123,
+        "error": "https://appliancemastery.com/how-does-a-heat-pump-work-in-winter/ answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.9407906669948716,
+        "total_s": 0.9650535830005538,
+        "tier": "browser",
+        "escalation_reason": "status_403",
+        "browser_outcome": "",
+        "page_words": 123,
+        "error": "https://appliancemastery.com/how-does-a-heat-pump-work-in-winter/ answered HTTP 403; no readable copy of the page was available"
+      }
+    },
+    {
+      "query": "how does a heat pump work in winter",
+      "url": "https://www.logan-inc.com/blog/how-does-heat-pump-work-in-winter/",
+      "coverage": 0.93717277486911,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 9.309446332990774,
+        "total_s": 10.022209083996131,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1708,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.5670009159948677,
+        "total_s": 2.0853267919883365,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1581,
+        "error": ""
+      }
+    },
+    {
+      "query": "how does a heat pump work in winter",
+      "url": "https://filterbuy.com/resources/heat-pumps/how-does-a-heat-pump-work-in-winter-and-cold-weather/",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.003780333994655,
+        "total_s": 2.0266081250010757,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.869056791998446,
+        "total_s": 1.9085237910039723,
+        "tier": "browser",
+        "escalation_reason": "javascript_required",
+        "browser_outcome": "",
+        "page_words": 3,
+        "error": ""
+      }
+    },
+    {
+      "query": "best budget mechanical keyboard",
+      "url": "https://www.rtings.com/keyboard/reviews/best/cheap-mechanical-keyboards",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 4.981420791998971,
+        "total_s": 5.868388959002914,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4117,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 5.368436541990377,
+        "total_s": 6.814612042013323,
+        "tier": "browser",
+        "escalation_reason": "script_built_page",
+        "browser_outcome": "",
+        "page_words": 4117,
+        "error": ""
+      }
+    },
+    {
+      "query": "best budget mechanical keyboard",
+      "url": "https://www.tomshardware.com/best-picks/best-budget-mechanical-keyboards",
+      "coverage": 0.9807339449541285,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 5.9987248750112485,
+        "total_s": 7.248721708994708,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4581,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 2.6491902499983553,
+        "total_s": 4.622343458002433,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4719,
+        "error": ""
+      }
+    },
+    {
+      "query": "best budget mechanical keyboard",
+      "url": "https://www.pcmag.com/picks/the-best-cheap-keyboards",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 2.722902542009251,
+        "total_s": 2.736286666986416,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.pcmag.com/picks/the-best-cheap-keyboards answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "FetchUnavailableError",
+        "fetch_s": 2.8724627909978153,
+        "total_s": 2.874821459001396,
+        "tier": "browser",
+        "escalation_reason": "status_403",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.pcmag.com/picks/the-best-cheap-keyboards answered HTTP 403; no readable copy of the page was available"
+      }
+    },
+    {
+      "query": "best budget mechanical keyboard",
+      "url": "https://www.pcmag.com/picks/the-best-mechanical-keyboards",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 2.6911944579915144,
+        "total_s": 2.6955862090107985,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.pcmag.com/picks/the-best-mechanical-keyboards answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "FetchUnavailableError",
+        "fetch_s": 2.803721582997241,
+        "total_s": 2.8063982500025304,
+        "tier": "browser",
+        "escalation_reason": "status_403",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.pcmag.com/picks/the-best-mechanical-keyboards answered HTTP 403; no readable copy of the page was available"
+      }
+    },
+    {
+      "query": "best budget mechanical keyboard",
+      "url": "https://www.rtings.com/keyboard/reviews/best/cheap",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 4.837572042000829,
+        "total_s": 5.99911216700275,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4629,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 6.00774516700767,
+        "total_s": 7.077795958000934,
+        "tier": "browser",
+        "escalation_reason": "script_built_page",
+        "browser_outcome": "",
+        "page_words": 4629,
+        "error": ""
+      }
+    },
+    {
+      "query": "history of the printing press",
+      "url": "https://en.wikipedia.org/wiki/Printing_press",
+      "coverage": 0.9962462462462462,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 1.5401537919969996,
+        "total_s": 5.537859874995775,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 9366,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.596471915996517,
+        "total_s": 3.9797934590023942,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 9421,
+        "error": ""
+      }
+    },
+    {
+      "query": "history of the printing press",
+      "url": "https://en.wikipedia.org/wiki/History_of_printing",
+      "coverage": 0.9981105337742088,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.0244024169951444,
+        "total_s": 6.110165040998254,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 18872,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.0203677079989575,
+        "total_s": 4.991926625007181,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 18777,
+        "error": ""
+      }
+    },
+    {
+      "query": "history of the printing press",
+      "url": "https://grokipedia.com/page/the_history_of_making_books_from_clay_tablets_papyrus_rolls_and_illuminated_manuscripts_to_th_(book)",
+      "coverage": 0.9965277777777778,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.375054916003137,
+        "total_s": 3.2208144159958465,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3211,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.8928670409950428,
+        "total_s": 3.1009191250050208,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3110,
+        "error": ""
+      }
+    },
+    {
+      "query": "history of the printing press",
+      "url": "https://www.britannica.com/technology/printing-press",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 2.767167416997836,
+        "total_s": 2.784707458995399,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.britannica.com/technology/printing-press answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.499732041003881,
+        "total_s": 0.8108915839984547,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1087,
+        "error": ""
+      }
+    },
+    {
+      "query": "history of the printing press",
+      "url": "https://www.history.com/articles/printing-press",
+      "coverage": 0.9700374531835206,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.2339836669998476,
+        "total_s": 3.8564262090076227,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2184,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.199586917005945,
+        "total_s": 1.6146573750011157,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2005,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to write a cover letter",
+      "url": "https://www.indeed.com/career-advice/resumes-cover-letters/how-to-write-a-cover-letter",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.8367927910003345,
+        "total_s": 0.8539667079894571,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 74,
+        "error": "https://www.indeed.com/career-advice/resumes-cover-letters/how-to-write-a-cover-letter answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.2938859999994747,
+        "total_s": 1.9403917080053361,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2966,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to write a cover letter",
+      "url": "https://careerservices.fas.harvard.edu/blog/2026/08/10/how-to-write-a-cover-letter-that-actually-gets-you-hired-in-2026/",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 5.045509375006077,
+        "total_s": 5.361913040993386,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1919,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 2.3138859159953427,
+        "total_s": 2.7813017919979757,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1916,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to write a cover letter",
+      "url": "https://www.coursera.org/articles/how-to-write-a-cover-letter",
+      "coverage": 0.944007858546169,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 4.225587374996394,
+        "total_s": 5.072377708012937,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4342,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.8195858749968465,
+        "total_s": 1.8164451659977203,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 4014,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to write a cover letter",
+      "url": "https://www.4cornerresources.com/career-advice/how-to-write-cover-letter/",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.9566431670100428,
+        "total_s": 0.9600680000003194,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 123,
+        "error": "https://www.4cornerresources.com/career-advice/how-to-write-cover-letter/ answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 5.4795369999919785,
+        "total_s": 5.9587767500052,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2434,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to write a cover letter",
+      "url": "https://www.indeed.com/career-advice/resumes-cover-letters/how-to-format-a-cover-letter",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.8874229580105748,
+        "total_s": 0.8923292499966919,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 74,
+        "error": "https://www.indeed.com/career-advice/resumes-cover-letters/how-to-format-a-cover-letter answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.7031080829910934,
+        "total_s": 1.1070955420000246,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2989,
+        "error": ""
+      }
+    },
+    {
+      "query": "docker compose healthcheck example",
+      "url": "https://hostim.dev/learn/docker/docker-compose-healthcheck/",
+      "coverage": 0.9915433403805497,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.012223666999489,
+        "total_s": 3.5336279170005582,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2031,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.8338073330087354,
+        "total_s": 2.4420259579928825,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1991,
+        "error": ""
+      }
+    },
+    {
+      "query": "docker compose healthcheck example",
+      "url": "https://www.paulsblog.dev/how-to-successfully-implement-a-healthcheck-in-docker-compose/",
+      "coverage": 0.9579207920792079,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 5.999530916989897,
+        "total_s": 6.93980404100148,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1473,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.7853302090079524,
+        "total_s": 2.2170323329919484,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1325,
+        "error": ""
+      }
+    },
+    {
+      "query": "docker compose healthcheck example",
+      "url": "https://dockerbuild.com/reference/healthcheck",
+      "coverage": 0.9448818897637795,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 1.3611490829935065,
+        "total_s": 1.9236993749946123,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2492,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.5316914169961819,
+        "total_s": 2.246027500004857,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2389,
+        "error": ""
+      }
+    },
+    {
+      "query": "docker compose healthcheck example",
+      "url": "https://www.tvaidyan.com/2025/02/13/health-checks-in-docker-compose-a-practical-guide/",
+      "coverage": 0.9818731117824774,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 4.263482916998328,
+        "total_s": 4.574688708002213,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1150,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 2.2955010830046376,
+        "total_s": 2.8667724169936264,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1079,
+        "error": ""
+      }
+    },
+    {
+      "query": "docker compose healthcheck example",
+      "url": "https://www.hivenet.com/post/docker-compose-healthcheck",
+      "coverage": 0.9138166894664843,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.2313122909981757,
+        "total_s": 3.777789332991233,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2173,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.6533221669960767,
+        "total_s": 1.0430257909902139,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1941,
+        "error": ""
+      }
+    },
+    {
+      "query": "what is quantum entanglement simply explained",
+      "url": "https://en.wikipedia.org/wiki/Quantum_entanglement",
+      "coverage": 0.9974273218420375,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 1.916018999996595,
+        "total_s": 3.9416966669959947,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 15662,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.764922457994544,
+        "total_s": 3.037138750005397,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 15733,
+        "error": ""
+      }
+    },
+    {
+      "query": "what is quantum entanglement simply explained",
+      "url": "https://simple.wikipedia.org/wiki/Quantum_entanglement",
+      "coverage": 0.9640102827763496,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 0.9372297910013003,
+        "total_s": 1.1114568750053877,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1335,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.7199202080082614,
+        "total_s": 0.9263969580060802,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1292,
+        "error": ""
+      }
+    },
+    {
+      "query": "what is quantum entanglement simply explained",
+      "url": "https://scienceexchange.caltech.edu/topics/quantum-science-explained/entanglement",
+      "coverage": 0.9369565217391305,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 4.880724167000153,
+        "total_s": 5.139347875010571,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1334,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.351176290991134,
+        "total_s": 0.5558699169923784,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1253,
+        "error": ""
+      }
+    },
+    {
+      "query": "what is quantum entanglement simply explained",
+      "url": "https://science.nasa.gov/what-is-the-spooky-science-of-quantum-entanglement/",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 2.103422166008386,
+        "total_s": 2.318315457989229,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 874,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.1304309999977704,
+        "total_s": 1.303373750008177,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 874,
+        "error": ""
+      }
+    },
+    {
+      "query": "what is quantum entanglement simply explained",
+      "url": "https://physicsfiction.org/quantum-entanglement-simple-explanation.html",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 1.3133419590012636,
+        "total_s": 1.6270512920018518,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2148,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.26121679099742323,
+        "total_s": 0.5424581659899559,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2148,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to train a puppy to stop biting",
+      "url": "https://www.dogster.com/dog-training/how-to-get-a-puppy-to-stop-biting/",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 2.7158192499919096,
+        "total_s": 2.7194747920002555,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.dogster.com/dog-training/how-to-get-a-puppy-to-stop-biting/ answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.9390936249983497,
+        "total_s": 1.8640993330045603,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2793,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to train a puppy to stop biting",
+      "url": "https://www.petmd.com/dog/training/puppy-biting",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.6308466250047786,
+        "total_s": 0.6484652500075754,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 16,
+        "error": "https://www.petmd.com/dog/training/puppy-biting answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.8732758330006618,
+        "total_s": 1.4280924170016078,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2201,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to train a puppy to stop biting",
+      "url": "https://www.akc.org/expert-advice/training/stop-puppy-biting/",
+      "coverage": 0.5754614549402823,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.8511052079993533,
+        "total_s": 4.476060665998375,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2655,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.5310057500028051,
+        "total_s": 0.9171367910021218,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1595,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to train a puppy to stop biting",
+      "url": "https://www.wikihow.com/Train-a-Puppy-Not-to-Bite",
+      "coverage": 0.9688715953307393,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.718675666008494,
+        "total_s": 4.391505124993273,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2686,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.3191240000014659,
+        "total_s": 1.0726035000116099,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 2866,
+        "error": ""
+      }
+    },
+    {
+      "query": "how to train a puppy to stop biting",
+      "url": "https://www.purina.com/articles/dog/puppy/behavior/how-to-stop-puppy-biting",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 0.6895254999981262,
+        "total_s": 0.6944757500023115,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 217,
+        "error": "https://www.purina.com/articles/dog/puppy/behavior/how-to-stop-puppy-biting answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "FetchUnavailableError",
+        "fetch_s": 1.0826864590053447,
+        "total_s": 1.0973737079912098,
+        "tier": "browser",
+        "escalation_reason": "status_403",
+        "browser_outcome": "",
+        "page_words": 217,
+        "error": "https://www.purina.com/articles/dog/puppy/behavior/how-to-stop-puppy-biting answered HTTP 403; no readable copy of the page was available"
+      }
+    },
+    {
+      "query": "local first software sync CRDT",
+      "url": "https://devtoollab.com/blog/local-first-apps-crdt-sync-engine-guide",
+      "coverage": 0.9940209267563528,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.031769875000464,
+        "total_s": 3.603639500011923,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1957,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.5395865829923423,
+        "total_s": 1.8208627079875441,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1950,
+        "error": ""
+      }
+    },
+    {
+      "query": "local first software sync CRDT",
+      "url": "https://www.loro.dev/",
+      "coverage": null,
+      "off": {
+        "mode": "off",
+        "status": "FetchUnavailableError",
+        "fetch_s": 2.8058356670080684,
+        "total_s": 2.8102685839985497,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 49,
+        "error": "https://www.loro.dev/ answered HTTP 403; no readable copy of the page was available"
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.2569684999907622,
+        "total_s": 1.7512911670055473,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 639,
+        "error": ""
+      }
+    },
+    {
+      "query": "local first software sync CRDT",
+      "url": "https://bitatlas.com/blog/local-first-data-sync",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.6815261250012554,
+        "total_s": 4.106669000000693,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1267,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.7788663329993142,
+        "total_s": 1.9739757080096751,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 1267,
+        "error": ""
+      }
+    },
+    {
+      "query": "local first software sync CRDT",
+      "url": "https://alexcloudstar.com/blog/local-first-software-developer-guide-2026/",
+      "coverage": 1.0,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 1.6690234580019023,
+        "total_s": 2.2000296250043903,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3291,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 0.6645179170009214,
+        "total_s": 1.3466381250036648,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 3291,
+        "error": ""
+      }
+    },
+    {
+      "query": "local first software sync CRDT",
+      "url": "https://masturbyte.com/local-first-apps.html",
+      "coverage": 0.9974059662775616,
+      "off": {
+        "mode": "off",
+        "status": "ok",
+        "fetch_s": 3.4363228750007693,
+        "total_s": 4.588982917004614,
+        "tier": "browser",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 6949,
+        "error": ""
+      },
+      "on": {
+        "mode": "on",
+        "status": "ok",
+        "fetch_s": 1.9628012499888428,
+        "total_s": 3.5145622080017347,
+        "tier": "http",
+        "escalation_reason": "",
+        "browser_outcome": "",
+        "page_words": 6923,
+        "error": ""
+      }
+    }
+  ]
+}

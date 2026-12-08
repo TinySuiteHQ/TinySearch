@@ -140,6 +140,14 @@ _PLAIN_TIER_MIN_WORDS = 30
 # share inline script goes to the browser (see `_try_plain_tier`).
 _SCRIPT_BUILT_MAX_WORDS = 300
 _SCRIPT_BUILT_MIN_SHARE = 0.20
+# A page that shows under this share of the words in its HTML hides the rest
+# until its scripts run (for example, CSS that hides custom elements until
+# they are defined).
+_HIDDEN_TEXT_MAX_SHARE = 0.30
+# A page whose inline scripts hold sentences with at least this many distinct
+# words the page doesn't show (and at least as many as the words it shows)
+# carries its content as script data, which only its scripts turn into the page.
+_SCRIPT_CONTENT_MIN_UNSHOWN_WORDS = 200
 # Answers to a plain request that a full page load would only repeat.
 _FINAL_PLAIN_STATUSES = frozenset({404, 410, 429})
 
@@ -234,6 +242,34 @@ def _has_saved_session(url: str, storage_state: Path | None) -> bool:
     return any(host == domain or host.endswith(f".{domain}") for domain in hosts)
 
 
+def _browser_read_less(result: Mapping[str, Any], plain_page: Mapping[str, Any]) -> str:
+    """Why the browser's page is worse than the readable plain page, or ''."""
+    from tinysearch.services.fallback_fetcher_service import visible_word_count
+
+    status = (result.get("metadata") or {}).get("status")
+    if isinstance(status, int) and status >= 400:
+        return f"status_{status}"
+    browser_words = visible_word_count(str(result.get("markdown_raw") or ""))
+    if browser_words < visible_word_count(str(plain_page.get("markdown_raw") or "")):
+        return "less_text"
+    return ""
+
+
+def _plain_page_after_browser(
+    plain_page: dict[str, Any], url: str, reason: str, outcome: str
+) -> dict[str, Any]:
+    """The readable plain page, served after the browser load did worse.
+
+    The domain is no longer marked as needing the browser: for this site the
+    plain fetch is the one that reads pages.
+    """
+    _needs_browser.pop(_domain(url), None)
+    metadata = dict(plain_page.get("metadata") or {})
+    metadata["escalation_reason"] = reason
+    metadata["browser_outcome"] = outcome
+    return {**plain_page, "metadata": metadata}
+
+
 class DirectPlaywrightCrawler:
     """Reusable renderer exposing only the crawler contract TinySearch needs."""
 
@@ -272,15 +308,32 @@ class DirectPlaywrightCrawler:
         extractor as a full load (``render_html``: JavaScript off, stylesheets
         only), so the output looks the same whichever tier served it. The
         result's ``metadata`` names the tier and why it escalated, if it did.
+
+        A plain page that was readable but may be incomplete (its scripts hold
+        or reveal more) is kept while the browser loads the page. When the
+        browser load fails or reads less, the plain page is returned, with
+        ``browser_outcome`` saying why.
         """
         reason = self._plain_tier_skip_reason(url)
+        readable_plain: dict[str, Any] | None = None
         if reason is None:
-            page, reason = await self._try_plain_tier(url)
+            page, reason, readable_plain = await self._try_plain_tier(url)
             if page is not None:
                 return page
             if _says_domain_needs_browser(reason):
                 _remember_needs_browser(url)
-        result = await self.arun(url=url)
+        try:
+            result = await self.arun(url=url)
+        except Exception as exc:
+            from tinysearch.services.http_fetch_service import DocumentResponse
+
+            if readable_plain is None or isinstance(exc, DocumentResponse):
+                raise
+            return _plain_page_after_browser(readable_plain, url, reason, f"error:{type(exc).__name__}")
+        if readable_plain is not None:
+            outcome = _browser_read_less(result, readable_plain)
+            if outcome:
+                return _plain_page_after_browser(readable_plain, url, reason, outcome)
         metadata = dict(result.get("metadata") or {})
         metadata["fetch_tier"] = "browser"
         if reason:
@@ -299,8 +352,14 @@ class DirectPlaywrightCrawler:
             return "domain_hint"
         return None
 
-    async def _try_plain_tier(self, url: str) -> tuple[dict[str, Any] | None, str]:
-        """The page from a plain fetch, or None and why the browser is needed."""
+    async def _try_plain_tier(
+        self, url: str
+    ) -> tuple[dict[str, Any] | None, str, dict[str, Any] | None]:
+        """The page from a plain fetch, or None and why the browser is needed.
+
+        The third value is the plain page when it was readable but escalated
+        because it may be incomplete, for use if the browser load reads less.
+        """
         from tinysearch.services.fallback_fetcher_service import page_needs_fallback, visible_word_count
         from tinysearch.services.http_fetch_service import (
             DOCUMENT_CONTENT_TYPES,
@@ -308,7 +367,10 @@ class DirectPlaywrightCrawler:
             PlainFetchError,
             fetch_plain,
             plain_response_needs_browser,
+            prose_words,
+            script_prose_words,
             script_share,
+            static_text_words,
         )
         from tinysearch.services.url_safety_service import BlockedUrlError, InvalidUrlError
 
@@ -317,7 +379,7 @@ class DirectPlaywrightCrawler:
         except (InvalidUrlError, BlockedUrlError):
             raise  # a refused hop is refused for the browser too
         except (PlainFetchError, httpx.HTTPError) as exc:
-            return None, f"plain_fetch_failed:{type(exc).__name__}"
+            return None, f"plain_fetch_failed:{type(exc).__name__}", None
         if plain["status"] < 400 and plain["content_type"] in DOCUMENT_CONTENT_TYPES:
             raise DocumentResponse(plain["final_url"])
         if plain["status"] in _FINAL_PLAIN_STATUSES:
@@ -329,10 +391,10 @@ class DirectPlaywrightCrawler:
                 "html": plain["html"],
                 "markdown_raw": "",
                 "metadata": {"title": "", "status": plain["status"], "fetch_tier": "http"},
-            }, ""
+            }, "", None
         reason = plain_response_needs_browser(plain["status"], plain["content_type"], plain["html"])
         if reason:
-            return None, reason
+            return None, reason, None
         rendered = await self.render_html(html=plain["html"], url=plain["final_url"])
         page = {
             "url": plain["final_url"],
@@ -347,16 +409,23 @@ class DirectPlaywrightCrawler:
         }
         min_words = max(int(self._config.get("scrape_fallback_min_words") or 0), _PLAIN_TIER_MIN_WORDS)
         if page_needs_fallback(page, min_words=min_words):
-            return None, "too_little_text"
+            return None, "too_little_text", None
         # A short page whose HTML is largely script is usually an app that
         # builds its content in the browser, with only menus and a footer in
         # the HTML itself.
+        shown_words = visible_word_count(page["markdown_raw"])
         if (
-            visible_word_count(page["markdown_raw"]) < _SCRIPT_BUILT_MAX_WORDS
+            shown_words < _SCRIPT_BUILT_MAX_WORDS
             and script_share(plain["html"]) >= _SCRIPT_BUILT_MIN_SHARE
         ):
-            return None, "script_built_page"
-        return page, ""
+            return None, "script_built_page", page
+        if shown_words < _HIDDEN_TEXT_MAX_SHARE * static_text_words(plain["html"]):
+            return None, "hidden_text", page
+        shown = prose_words(page["markdown_raw"])
+        unshown = len(script_prose_words(plain["html"]) - shown)
+        if unshown >= max(_SCRIPT_CONTENT_MIN_UNSHOWN_WORDS, len(shown)):
+            return None, "script_content", page
+        return page, "", None
 
     async def arun(self, *, url: str, config: Any = None) -> dict[str, Any]:
         del config

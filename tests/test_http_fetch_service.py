@@ -18,6 +18,7 @@ from tinysearch.services.http_fetch_service import (
     fetch_plain,
     httpx_proxy_url,
     plain_response_needs_browser,
+    script_prose_words,
 )
 from tinysearch.services.site_crawl_service import DirectPlaywrightCrawler, document_type
 from tinysearch.services.url_safety_service import BlockedUrlError
@@ -148,6 +149,16 @@ class NeedsBrowserTests(unittest.TestCase):
         for expected, args in cases.items():
             with self.subTest(expected):
                 self.assertEqual(plain_response_needs_browser(*args), expected)
+
+    def test_script_prose_words_reads_sentences_not_code(self) -> None:
+        html = (
+            '<script>const cls = "flex items-center gap-2 px-4"; const path = "static/chunks/app.js";'
+            ' self.push([1, "{\\"children\\":\\"Bloom filters answer membership questions quickly\\"}"]);'
+            "</script>"
+        )
+        self.assertEqual(
+            script_prose_words(html), {"bloom", "filters", "answer", "membership", "questions", "quickly"}
+        )
 
     def test_app_signals_are_ignored_when_the_html_has_plenty_of_text(self) -> None:
         html = ARTICLE.replace(
@@ -280,6 +291,97 @@ class TieredFetchTests(unittest.IsolatedAsyncioTestCase):
         with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain(html=html)):
             page = await crawler.fetch(url="https://example.com/a")
         self.assertEqual(page["metadata"]["fetch_tier"], "http")
+
+    async def test_text_hidden_until_scripts_run_escalates(self) -> None:
+        crawler = self._crawler()
+        # The HTML holds 300 words; the rendered page shows 50 of them.
+        crawler.render_html = AsyncMock(  # type: ignore[method-assign]
+            return_value={"markdown_raw": " ".join(["word"] * 50), "title": "T"}
+        )
+        html = "<style>x-article:not(:defined){display:none}</style><x-article>" + ARTICLE + "</x-article>"
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain(html=html)):
+            page = await crawler.fetch(url="https://example.com/a")
+        self.assertEqual(page["metadata"]["escalation_reason"], "hidden_text")
+
+    @staticmethod
+    def _sentences(count: int, prefix: str) -> list[str]:
+        def word(i: int) -> str:  # a distinct all-letter word per number
+            return prefix + "".join("abcdefghij"[int(digit)] for digit in f"{i:03d}")
+
+        return [f"The {word(i)}x reader finds {word(i)}y text here." for i in range(count)]
+
+    async def test_content_carried_as_script_data_escalates(self) -> None:
+        crawler = self._crawler()
+        menu = " ".join(["menu"] * 400)
+        crawler.render_html = AsyncMock(return_value={"markdown_raw": menu, "title": "T"})  # type: ignore[method-assign]
+        # The article reaches the page only as JSON inside a script string.
+        article = json.dumps({"children": self._sentences(150, "art")})
+        payload = json.dumps(article)
+        html = f"<html><body><nav>{menu}</nav><script>self.push([1,{payload}])</script></body></html>"
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain(html=html)):
+            page = await crawler.fetch(url="https://example.com/a")
+        self.assertEqual(page["metadata"]["escalation_reason"], "script_content")
+
+    async def test_a_server_rendered_page_repeating_its_text_as_data_stays_on_plain_http(self) -> None:
+        crawler = self._crawler()
+        sentences = self._sentences(150, "art")
+        shown = " ".join(sentences)
+        crawler.render_html = AsyncMock(return_value={"markdown_raw": shown, "title": "T"})  # type: ignore[method-assign]
+        html = (
+            f"<html><body><article>{shown}</article>"
+            f"<script>self.push([1,{json.dumps(json.dumps(sentences))}])</script></body></html>"
+        )
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain(html=html)):
+            page = await crawler.fetch(url="https://example.com/a")
+        self.assertEqual(page["metadata"]["fetch_tier"], "http")
+
+    def _hidden_text_crawler(self) -> DirectPlaywrightCrawler:
+        """A crawler whose plain page is readable (50 words) but escalates as hidden_text."""
+        crawler = self._crawler()
+        crawler.render_html = AsyncMock(  # type: ignore[method-assign]
+            return_value={"markdown_raw": " ".join(["plain"] * 50), "title": "T"}
+        )
+        return crawler
+
+    async def test_a_readable_plain_page_is_kept_when_the_browser_is_refused(self) -> None:
+        crawler = self._hidden_text_crawler()
+        self.browser_page["metadata"]["status"] = 403
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain()):
+            page = await crawler.fetch(url="https://example.com/a")
+            self.assertFalse(site_crawl_service._recently_needed_browser("https://example.com/b"))
+        self.assertEqual(page["metadata"]["fetch_tier"], "http")
+        self.assertEqual(page["metadata"]["escalation_reason"], "hidden_text")
+        self.assertEqual(page["metadata"]["browser_outcome"], "status_403")
+        self.assertEqual(page["metadata"]["status"], 200)
+
+    async def test_a_readable_plain_page_is_kept_when_the_browser_load_fails(self) -> None:
+        crawler = self._hidden_text_crawler()
+        crawler.arun = AsyncMock(side_effect=RuntimeError("net::ERR_CONNECTION_RESET"))  # type: ignore[method-assign]
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain()):
+            page = await crawler.fetch(url="https://example.com/a")
+        self.assertEqual(page["metadata"]["browser_outcome"], "error:RuntimeError")
+
+    async def test_a_readable_plain_page_is_kept_when_the_browser_reads_less(self) -> None:
+        crawler = self._hidden_text_crawler()
+        self.browser_page["markdown_raw"] = "Accept cookies"
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain()):
+            page = await crawler.fetch(url="https://example.com/a")
+        self.assertEqual(page["metadata"]["browser_outcome"], "less_text")
+
+    async def test_the_browser_page_wins_when_it_reads_more(self) -> None:
+        crawler = self._hidden_text_crawler()
+        self.browser_page["markdown_raw"] = " ".join(["browser"] * 300)
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain()):
+            page = await crawler.fetch(url="https://example.com/a")
+        self.assertEqual(page["metadata"]["fetch_tier"], "browser")
+        self.assertNotIn("browser_outcome", page["metadata"])
+
+    async def test_a_failed_browser_load_still_fails_without_a_readable_plain_page(self) -> None:
+        crawler = self._crawler()
+        crawler.arun = AsyncMock(side_effect=RuntimeError("boom"))  # type: ignore[method-assign]
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain(status=403)):
+            with self.assertRaises(RuntimeError):
+                await crawler.fetch(url="https://example.com/a")
 
     async def test_a_failed_plain_fetch_escalates(self) -> None:
         crawler = self._crawler()

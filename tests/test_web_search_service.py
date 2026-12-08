@@ -229,6 +229,19 @@ class SearXNGBackendTests(unittest.TestCase):
         self.assertEqual(results[0].result_id, 1)
         self.assertEqual(results[1].result_id, 2)
 
+    def test_searxng_leaves_out_relative_links(self) -> None:
+        payload = {
+            "results": [
+                {"title": "Internal", "url": "/go/v1/ATfkn", "content": ""},
+                {"title": "Page", "url": "https://example.com/page", "content": ""},
+            ]
+        }
+        with patch.object(
+            web_search_service, "urlopen", new=_make_urlopen_returning(json.dumps(payload))
+        ):
+            results = _searxng_search("q", 5, url="http://searxng:8080/search")
+        self.assertEqual([r.url for r in results], ["https://example.com/page"])
+
     def test_searxng_maps_upstream_published_date(self) -> None:
         payload = {
             "results": [{
@@ -399,8 +412,26 @@ class DdgsSearchTests(unittest.TestCase):
         self.assertEqual(call["timeout"], 20.0)
         self.assertEqual(call["region"], "us-en")
         self.assertEqual(call["safesearch"], "moderate")
-        self.assertEqual(call["max_results"], 5)
+        self.assertEqual(call["max_results"], 10)  # the limit plus headroom
         self.assertEqual(call["backend"], "auto")
+
+    def test_ddgs_leaves_out_relative_and_ad_click_links(self) -> None:
+        raw = [
+            {"title": "Internal", "href": "/go/v1/ATfkn", "body": ""},
+            {"title": "Ad", "href": "https://www.bing.com/aclick?ld=x&u=y", "body": ""},
+            {"title": "Ad 2", "href": "https://duckduckgo.com/y.js?ad_provider=x", "body": ""},
+            {"title": "Ad 3", "href": "https://www.googleadservices.com/pagead/aclk?sa=L", "body": ""},
+            {"title": "Not a web page", "href": "javascript:void(0)", "body": ""},
+            {"title": "Page", "href": "https://example.com/page", "body": ""},
+            {"title": "Search page", "href": "https://www.bing.com/search?q=x", "body": ""},
+        ]
+        with _patch_ddgs(result=raw):
+            results = _ddgs_search("anything", 5, backend="auto", timeout=20.0)
+
+        self.assertEqual(
+            [r.url for r in results], ["https://example.com/page", "https://www.bing.com/search?q=x"]
+        )
+        self.assertEqual([r.result_id for r in results], [1, 2])
 
     def test_ddgs_omits_region_when_not_provided(self) -> None:
         with _patch_ddgs(result=[]) as fake_cls:

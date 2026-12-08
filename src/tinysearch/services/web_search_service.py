@@ -141,6 +141,38 @@ def is_blocked_domain(url: str, blocked_domains: Iterable[str]) -> bool:
     return False
 
 
+# Extra ddgs results asked for, so results left out by `_result_url` don't
+# shorten the list below the limit.
+_DDGS_RESULT_HEADROOM = 5
+
+# Search engines' ad-click links, by host and path prefix. They lead to an
+# advertiser through a tracking redirect, not to a result for the query.
+_AD_CLICK_LINKS = (
+    ("bing.com", "/aclick"),
+    ("duckduckgo.com", "/y.js"),
+    ("google.com", "/aclk"),
+    ("googleadservices.com", "/"),
+    ("doubleclick.net", "/"),
+)
+
+
+def _result_url(target: str) -> str | None:
+    """The result's URL when it is an absolute web page link, else None.
+
+    A result whose link is relative (a search engine's own internal path) or a
+    search engine's ad-click link is left out.
+    """
+    parsed = urlparse(target.strip())
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return None
+    host = parsed.hostname.lower()
+    path = parsed.path or "/"
+    for ad_host, ad_path in _AD_CLICK_LINKS:
+        if (host == ad_host or host.endswith(f".{ad_host}")) and path.startswith(ad_path):
+            return None
+    return target.strip()
+
+
 def _ddgs_search(
     query: str,
     limit: int,
@@ -155,7 +187,7 @@ def _ddgs_search(
 
     kwargs: dict[str, Any] = {
         "safesearch": "moderate",
-        "max_results": limit,
+        "max_results": limit + _DDGS_RESULT_HEADROOM,
         "backend": backend or DEFAULT_DDGS_BACKEND,
     }
     if region:
@@ -180,7 +212,7 @@ def _ddgs_search(
         if not isinstance(item, dict):
             continue
         title = str(item.get("title") or "").strip()
-        target = str(item.get("href") or "").strip()
+        target = _result_url(str(item.get("href") or "")) or ""
         text_field = str(item.get("body") or "").strip()
         published_at = _published_at(item)
         if not title or not target:
@@ -253,7 +285,7 @@ def _brave_search(
         if not isinstance(item, dict):
             continue
         title = str(item.get("title") or "").strip()
-        target = str(item.get("url") or "").strip()
+        target = _result_url(str(item.get("url") or "")) or ""
         text_field = str(item.get("description") or "").strip()
         published_at = _published_at(item)
         if not title or not target:
@@ -449,7 +481,7 @@ def _searxng_search(
         if not isinstance(item, dict):
             continue
         title = str(item.get("title") or "").strip()
-        target = str(item.get("url") or "").strip()
+        target = _result_url(str(item.get("url") or "")) or ""
         text_field = str(item.get("content") or "").strip()
         published_at = _published_at(item)
         if not title or not target:
