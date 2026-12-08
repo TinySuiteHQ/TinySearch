@@ -56,12 +56,12 @@ including ones rescued by the fallback fetcher, are never remembered, and 404s
 are not refusals. Tool calls are stateless, so the memory is per host for the
 whole server process, not per conversation. `0` turns it off.
 
-`browser_navigate` shares the same memory. A host remembered by either tool
-fails `browser_navigate` before a browser is started, and a 403, 429 or 503
-that the browser itself receives is remembered too, so the next `scrape_urls`
-or `browser_navigate` call on that host is skipped. The navigate call that got
-the refusal still returns what the browser saw. `browser_act` is not gated: it
-works on a page that is already open.
+`browser_navigate` checks the same memory: a host that `scrape_urls`
+remembered fails `browser_navigate` before a browser is started. The browser
+never adds to the memory, though. Challenge pages (Cloudflare's "Just a
+moment...", for example) answer 403 or 503 before a real browser is let
+through, so a status the browser sees is not treated as a refusal.
+`browser_act` is not gated: it works on a page that is already open.
 
 ## Settings
 

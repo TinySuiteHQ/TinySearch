@@ -413,14 +413,10 @@ class BrowserSession:
         find: str | None = None,
     ) -> str:
         page = await self.page()
-        response = await page.goto(url, wait_until="domcontentloaded")
-        # A refusal the browser sees is remembered exactly as one scrape_urls
-        # sees, so neither tool asks that host again until the entry expires.
-        # This call still returns what the browser got.
-        if response is not None:
-            SHARED_REFUSED_HOSTS.remember(
-                url, response.status, ttl_seconds=_refused_host_ttl(self._config)
-            )
+        # A 403/503 the browser sees is not remembered: challenge pages answer
+        # with one before a real browser is let through, so it is not yet a
+        # refusal. Only scrape_urls adds to the shared memory.
+        await page.goto(url, wait_until="domcontentloaded")
         return await self._observation(depth, find)
 
     async def look(

@@ -254,13 +254,11 @@ class ScrapeUrlsToolRefusalMemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(site.fetches, ["https://shop.example/products/a"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class BrowserNavigateRefusalMemoryTests(unittest.IsolatedAsyncioTestCase):
-    """browser_navigate shares the scrape memory: a refused host is not opened
-    in a browser either, and a refusal the browser sees is remembered for both."""
+    """browser_navigate checks the scrape memory, so a host scrape_urls saw
+    refuse is not opened in a browser either. It never adds to it: a challenge
+    page answers 403/503 before a real browser is let through."""
 
     def setUp(self) -> None:
         SHARED_REFUSED_HOSTS.clear()
@@ -325,17 +323,19 @@ class BrowserNavigateRefusalMemoryTests(unittest.IsolatedAsyncioTestCase):
         session.start = AsyncMock()
         return session
 
-    async def test_a_refusal_seen_by_the_browser_is_remembered_for_scrape_too(self) -> None:
-        session = self._session(403)
-        view = await session.navigate("https://www.shop.example/a")
-        # This call still shows what the browser got; the memory governs the next one.
-        self.assertIn("Just a moment...", view)
-        refusal = SHARED_REFUSED_HOSTS.refusal_for("https://shop.example/collections/x")
-        self.assertIsNotNone(refusal)
-        self.assertEqual(refusal.status, 403)
+    async def test_a_status_seen_by_the_browser_is_never_remembered(self) -> None:
+        # A challenge page ("Just a moment...") answers 403/503 and may still let
+        # the browser through, so neither it nor anything else the browser sees
+        # makes the next scrape_urls or browser_navigate call skip the host.
+        for status in (200, 403, 404, 429, 503, None):
+            with self.subTest(status=status):
+                session = self._session(status)
+                view = await session.navigate("https://www.shop.example/a")
+                self.assertIn("Just a moment...", view)
+                self.assertIsNone(
+                    SHARED_REFUSED_HOSTS.refusal_for("https://shop.example/collections/x")
+                )
 
-    async def test_success_and_missing_response_are_not_remembered(self) -> None:
-        for status in (200, 404, None):
-            session = self._session(status)
-            await session.navigate("https://shop.example/a")
-            self.assertIsNone(SHARED_REFUSED_HOSTS.refusal_for("https://shop.example/a"))
+
+if __name__ == "__main__":
+    unittest.main()
