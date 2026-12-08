@@ -304,6 +304,9 @@ _JS_REQUIRED_RE = re.compile(
 _NON_TEXT_BLOCK_RE = re.compile(
     r"<(script|style|noscript|template|svg)\b[^>]*>.*?</\1\s*>", re.IGNORECASE | re.DOTALL
 )
+_SCRIPT_REDIRECT_RE = re.compile(
+    r"""\blocation(?:\.href)?\s*=(?!=)|\blocation\.(?:replace|assign)\s*\(""",
+)
 _TAG_RE = re.compile(r"<[^>]+>")
 _WORD_RE = re.compile(r"[^\W_]+")
 
@@ -341,6 +344,8 @@ def plain_response_needs_browser(status: int, content_type: str, html: str) -> s
     # text, a "JavaScript required for comments" note), so they only count
     # when the HTML itself has little to read.
     if static_text_words(html) < _STATIC_TEXT_WORDS_FOR_APP_SIGNALS:
+        if any(_SCRIPT_REDIRECT_RE.search(block) for block in _SCRIPT_BLOCK_RE.findall(html)):
+            return "script_redirect"
         if _EMPTY_APP_ROOT_RE.search(html):
             return "javascript_app"
         for block in _NOSCRIPT_RE.findall(html):

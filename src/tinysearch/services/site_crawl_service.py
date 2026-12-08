@@ -1,10 +1,12 @@
 import asyncio
+import json
 import re
 import sys
 import tempfile
 import time
 from collections.abc import Mapping
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -186,6 +188,52 @@ def _recently_needed_browser(url: str) -> bool:
     return True
 
 
+# Hosts a saved browser session (``browser_storage_state_path``) holds cookies
+# or local storage for, keyed by file and its modification time. None means
+# the file exists but couldn't be read, so every host counts as signed in.
+_session_hosts_cache: dict[str, tuple[int, frozenset[str] | None]] = {}
+
+
+def _session_hosts(path: Path) -> frozenset[str] | None:
+    try:
+        modified = path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return frozenset()
+    except OSError:
+        return None
+    cached = _session_hosts_cache.get(str(path))
+    if cached is not None and cached[0] == modified:
+        return cached[1]
+    hosts: frozenset[str] | None
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+        found: set[str] = set()
+        for cookie in state.get("cookies") or []:
+            domain = str(cookie.get("domain") or "").strip().lower().lstrip(".")
+            if domain:
+                found.add(domain)
+        for origin in state.get("origins") or []:
+            host = (urlparse(str(origin.get("origin") or "")).hostname or "").lower()
+            if host:
+                found.add(host)
+        hosts = frozenset(found)
+    except (OSError, ValueError, AttributeError, TypeError):
+        hosts = None
+    _session_hosts_cache[str(path)] = (modified, hosts)
+    return hosts
+
+
+def _has_saved_session(url: str, storage_state: Path | None) -> bool:
+    """Whether the browser holds a saved session for this URL's site."""
+    if storage_state is None:
+        return False
+    hosts = _session_hosts(storage_state)
+    if hosts is None:
+        return True
+    host = _domain(url)
+    return any(host == domain or host.endswith(f".{domain}") for domain in hosts)
+
+
 class DirectPlaywrightCrawler:
     """Reusable renderer exposing only the crawler contract TinySearch needs."""
 
@@ -216,8 +264,11 @@ class DirectPlaywrightCrawler:
     async def fetch(self, *, url: str) -> dict[str, Any]:
         """Read a page the cheapest way that works: plain HTTP, then a full page load.
 
-        The plain tier is skipped when it is off (``scrape_http_first``) or
-        when this domain needed the browser recently. Its HTML is read with the same
+        The plain tier is skipped when it is off (``scrape_http_first``), when
+        TinySearch reads pages through the operator's own browser
+        (``browser_cdp_url``), when the browser holds a saved session for the
+        page's site (sessions live in the browser), or when this domain needed
+        the browser recently. Its HTML is read with the same
         extractor as a full load (``render_html``: JavaScript off, stylesheets
         only), so the output looks the same whichever tier served it. The
         result's ``metadata`` names the tier and why it escalated, if it did.
@@ -240,6 +291,10 @@ class DirectPlaywrightCrawler:
     def _plain_tier_skip_reason(self, url: str) -> str | None:
         if not self._config.get("scrape_http_first"):
             return ""  # off: not an escalation, so no reason is recorded
+        if str(self._config.get("browser_cdp_url") or "").strip():
+            return "own_browser"
+        if _has_saved_session(url, self._runtime.storage_state_path()):
+            return "signed_in"
         if _recently_needed_browser(url):
             return "domain_hint"
         return None

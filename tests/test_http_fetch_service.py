@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
@@ -94,6 +97,26 @@ class FetchPlainTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(PlainFetchError):
                 await fetch_plain("https://example.com/", config={}, transport=transport)
 
+    async def test_the_timeout_is_capped_and_a_slow_server_fails(self) -> None:
+        seen: list[dict[str, float]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen.append(request.extensions["timeout"])
+            return httpx.Response(200, headers={"content-type": "text/html"}, content=b"ok")
+
+        with patch("tinysearch.services.http_fetch_service.assert_url_is_fetchable", side_effect=_allow_all):
+            await fetch_plain("https://example.com/", config={}, transport=httpx.MockTransport(handler))
+            await fetch_plain(
+                "https://example.com/",
+                config={"pipeline_timeout_seconds": 4},
+                transport=httpx.MockTransport(handler),
+            )
+            slow = httpx.MockTransport(lambda request: (_ for _ in ()).throw(httpx.ReadTimeout("slow")))
+            with self.assertRaises(httpx.TimeoutException):
+                await fetch_plain("https://example.com/", config={}, transport=slow)
+        self.assertEqual(seen[0]["read"], 15.0)
+        self.assertEqual(seen[1]["read"], 4.0)
+
     async def test_decodes_with_the_meta_charset_when_the_header_has_none(self) -> None:
         body = '<meta charset="iso-8859-1"><p>café</p>'.encode("iso-8859-1")
         transport = httpx.MockTransport(
@@ -114,6 +137,7 @@ class NeedsBrowserTests(unittest.TestCase):
             "status_500": (500, "text/html", ARTICLE),
             "not_html": (200, "application/pdf", "%PDF"),
             "meta_refresh": (200, "text/html", '<meta http-equiv="refresh" content="0;url=/x">'),
+            "script_redirect": (200, "text/html", '<body><script>window.location.replace("/x")</script></body>'),
             "javascript_app": (200, "text/html", '<body><div id="root"></div><script src="a.js"></script></body>'),
             "javascript_required": (
                 200,
@@ -271,6 +295,55 @@ class TieredFetchTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(BlockedUrlError):
                 await crawler.fetch(url="https://example.com/a")
         crawler.arun.assert_not_awaited()
+
+    async def test_a_page_with_a_comparison_in_a_script_is_not_a_redirect(self) -> None:
+        html = '<body><p>Short page</p><script>if (location.href == "/a") {}</script></body>'
+        self.assertIsNone(plain_response_needs_browser(200, "text/html", html))
+
+    async def test_own_browser_skips_the_plain_fetch(self) -> None:
+        crawler = self._crawler(browser_cdp_url="http://127.0.0.1:9222")
+        fetch_plain = self._plain()
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", fetch_plain):
+            page = await crawler.fetch(url="https://example.com/a")
+        fetch_plain.assert_not_awaited()
+        self.assertEqual(page["metadata"]["escalation_reason"], "own_browser")
+
+    def _session_file(self, state: object) -> str:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "state.json"
+        path.write_text(state if isinstance(state, str) else json.dumps(state), encoding="utf-8")
+        return str(path)
+
+    async def test_a_signed_in_site_skips_the_plain_fetch_and_others_do_not(self) -> None:
+        state = {
+            "cookies": [{"name": "sid", "value": "x", "domain": ".example.com", "path": "/"}],
+            "origins": [{"origin": "https://app.other.test", "localStorage": []}],
+        }
+        crawler = self._crawler(browser_storage_state_path=self._session_file(state))
+        fetch_plain = self._plain()
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", fetch_plain):
+            cookie_site = await crawler.fetch(url="https://docs.example.com/a")
+            storage_site = await crawler.fetch(url="https://app.other.test/a")
+            anonymous = await crawler.fetch(url="https://unrelated.test/a")
+        self.assertEqual(cookie_site["metadata"]["escalation_reason"], "signed_in")
+        self.assertEqual(storage_site["metadata"]["escalation_reason"], "signed_in")
+        self.assertEqual(anonymous["metadata"]["fetch_tier"], "http")
+        self.assertEqual(fetch_plain.await_count, 1)
+
+    async def test_an_unreadable_session_file_counts_every_site_as_signed_in(self) -> None:
+        crawler = self._crawler(browser_storage_state_path=self._session_file("not json"))
+        fetch_plain = self._plain()
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", fetch_plain):
+            page = await crawler.fetch(url="https://example.com/a")
+        fetch_plain.assert_not_awaited()
+        self.assertEqual(page["metadata"]["escalation_reason"], "signed_in")
+
+    async def test_a_session_file_not_yet_saved_signs_in_nowhere(self) -> None:
+        crawler = self._crawler(browser_storage_state_path="/nonexistent/tinysearch/state.json")
+        with patch("tinysearch.services.http_fetch_service.fetch_plain", self._plain()):
+            page = await crawler.fetch(url="https://example.com/a")
+        self.assertEqual(page["metadata"]["fetch_tier"], "http")
 
     async def test_domain_hint_expires(self) -> None:
         site_crawl_service._remember_needs_browser("https://example.com/a")
