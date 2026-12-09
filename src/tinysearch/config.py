@@ -71,6 +71,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "browser_storage_state_path": "",
     "browser_snapshot_depth": 0,
     "browser_response_char_budget": 20000,
+    "browser_screenshots": False,
     "browser_idle_shutdown_seconds": 300.0,
     "browser_action_timeout_seconds": 10.0,
     "browser_max_sessions": 4,
@@ -314,6 +315,7 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
         config.get("search_backend_fallback", True)
     )
     config["scrape_http_first"] = _flag(config.get("scrape_http_first"), "scrape_http_first")
+    config["browser_screenshots"] = _flag(config.get("browser_screenshots"), "browser_screenshots")
     return config
 
 

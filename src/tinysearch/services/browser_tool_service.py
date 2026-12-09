@@ -36,6 +36,7 @@ import re
 import time
 import weakref
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from tinysearch.services.blocked_host_cache import SHARED_REFUSED_HOSTS
@@ -43,6 +44,11 @@ from tinysearch.services.browser_runtime_service import PlaywrightRuntime, stora
 from tinysearch.telemetry import span_scope
 
 MINIMUM_PLAYWRIGHT_VERSION = "1.59"
+
+# browser_screenshots: a viewport JPEG small enough to stream to a chat page
+# after every action (tens of kilobytes), never a full-page capture.
+SCREENSHOT_QUALITY = 55
+SCREENSHOT_TIMEOUT_MS = 3000
 
 # The tool surface TinySearch exposes. Deliberately excludes anything that
 # evaluates arbitrary code in the page, and anything with a real-world side
@@ -358,6 +364,21 @@ class BrowserSession:
     def idle_seconds(self) -> float:
         return time.monotonic() - self._last_used
 
+    async def screenshot(self) -> bytes | None:
+        """A small JPEG of what the page shows now, or None if it cannot be had.
+
+        For the person watching, not the model: the caller marks it so. A
+        failed picture never fails the action it follows.
+        """
+        if self._page is None or self._page.is_closed():
+            return None
+        try:
+            return await self._page.screenshot(
+                type="jpeg", quality=SCREENSHOT_QUALITY, scale="css", timeout=SCREENSHOT_TIMEOUT_MS
+            )
+        except Exception:
+            return None
+
     # --- snapshot helpers -------------------------------------------------
 
     async def _snapshot(self, depth: int | None = None) -> str:
@@ -598,6 +619,27 @@ async def call_tool(
     **arguments: Any,
 ) -> str:
     """Run one browser tool and return its capped text response."""
+    view = await call_tool_view(name, config, owner=owner, principal=principal, **arguments)
+    return view.text
+
+
+@dataclass(frozen=True)
+class BrowserView:
+    """What one browser call returns: the text for the model, and a picture for the person."""
+
+    text: str
+    screenshot: bytes | None = None
+
+
+async def call_tool_view(
+    name: str,
+    config: Mapping[str, Any],
+    *,
+    owner: object | None = None,
+    principal: str | None = None,
+    **arguments: Any,
+) -> BrowserView:
+    """Run one browser tool; with browser_screenshots on, also picture the page."""
     if name not in TOOL_NAMES:
         raise BrowserToolError(f"unknown browser tool {name!r}")
     # Checked before a session is taken, so a refused host never starts a
@@ -626,8 +668,12 @@ async def call_tool(
             "tabs": session.tabs,
             "close": session.close_browser,
         }[name]
+        shot: bytes | None = None
         try:
             result = await method(**arguments)
+            # Not after close: there is no page left, and asking for one would start a browser.
+            if name != "close" and config.get("browser_screenshots"):
+                shot = await session.screenshot()
         except BrowserToolError:
             raise
         except Exception as exc:
@@ -641,4 +687,4 @@ async def call_tool(
                 _live.discard(session)
         telemetry.complete()
 
-    return cap(result, int(config.get("browser_response_char_budget") or 0))
+    return BrowserView(cap(result, int(config.get("browser_response_char_budget") or 0)), shot)

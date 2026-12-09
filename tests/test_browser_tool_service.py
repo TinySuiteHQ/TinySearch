@@ -336,6 +336,20 @@ class CallToolTests(unittest.IsolatedAsyncioTestCase):
             result = await bt.call_tool("navigate", config, url="https://example.com")
         self.assertIn("showing the first 50 of 900", result)
 
+    async def test_screenshots_are_taken_only_when_configured_and_never_after_close(self) -> None:
+        session = MagicMock()
+        session.look = AsyncMock(return_value="page")
+        session.close_browser = AsyncMock(return_value="closed")
+        session.screenshot = AsyncMock(return_value=b"jpeg")
+        with patch.object(bt, "get_session", return_value=session):
+            off = await bt.call_tool_view("look", normalize_config())
+            on = await bt.call_tool_view("look", normalize_config({"browser_screenshots": "on"}))
+            closed = await bt.call_tool_view("close", normalize_config({"browser_screenshots": True}))
+        self.assertIsNone(off.screenshot)
+        self.assertEqual(on.screenshot, b"jpeg")
+        self.assertIsNone(closed.screenshot)
+        self.assertEqual(session.screenshot.await_count, 1)
+
 
 class _Connection:
     """Stands in for an MCP client session: hashable, weak-referenceable."""
@@ -547,9 +561,30 @@ class McpAdapterOwnershipTests(unittest.IsolatedAsyncioTestCase):
         context = MagicMock()
         context.request_context.session = connection
         with patch.object(mcp_server.mcp, "get_context", return_value=context), \
-                patch("tinysearch.services.browser_tool_service.call_tool", AsyncMock(return_value="ok")) as call:
+                patch("tinysearch.services.browser_tool_service.call_tool_view",
+                      AsyncMock(return_value=bt.BrowserView("ok"))) as call:
             await mcp_server._browser("look")
         self.assertIs(call.call_args.kwargs["owner"], connection)
+
+    async def test_a_screenshot_rides_along_for_the_user_only(self) -> None:
+        from tinysearch.servers import mcp_server
+
+        with patch("tinysearch.services.browser_tool_service.call_tool_view",
+                   AsyncMock(return_value=bt.BrowserView("- Page URL: x", b"\xff\xd8jpeg"))):
+            result = await mcp_server._browser("look")
+        text, image = result.content
+        self.assertEqual(text.text, "- Page URL: x")
+        self.assertEqual(image.mimeType, "image/jpeg")
+        self.assertEqual(image.annotations.audience, ["user"])
+        self.assertEqual(result.structuredContent, {"result": "- Page URL: x"})
+
+    async def test_without_a_screenshot_it_is_text_alone(self) -> None:
+        from tinysearch.servers import mcp_server
+
+        with patch("tinysearch.services.browser_tool_service.call_tool_view",
+                   AsyncMock(return_value=bt.BrowserView("ok"))):
+            result = await mcp_server._browser("look")
+        self.assertEqual([c.type for c in result.content], ["text"])
 
     def test_outside_a_request_the_shared_session_is_used(self) -> None:
         from tinysearch.servers import mcp_server
