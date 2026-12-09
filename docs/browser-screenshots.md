@@ -32,13 +32,15 @@ alone. A failed picture never fails the action.
 ## The cursor
 
 The picture shows a mouse pointer where the agent last clicked or typed, so
-the person can see what it acted on:
+the person can see what it acted on. It is TinySuite's pointer, the same
+macOS-style arrow as in the product demo videos:
 
 - On a `click` or `type`, TinySearch scrolls the element into view, as the
-  action itself would, and puts the pointer's tip on the element's centre. A
-  ring around it marks that this action pressed there.
+  action itself would, and puts the pointer's tip on the element's centre.
+  On that picture the pointer is pressed: it dips slightly, to 88% of its
+  size around the tip.
 - On later calls that don't point at anything (`look`, `wait_for`, `tabs`),
-  the pointer stays where it was, without the ring, as a real mouse would.
+  the pointer stays where it was, at full size, as a real mouse would.
 - `browser_navigate` opens a new page, so the pointer is cleared until the
   next click or type.
 - A pointer outside the viewport isn't drawn.

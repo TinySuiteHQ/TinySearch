@@ -53,20 +53,26 @@ SCREENSHOT_TIMEOUT_MS = 3000
 # on the picture. Past it the action goes ahead and the picture has no cursor.
 AIM_TIMEOUT_MS = 1500
 
-# The cursor drawn on a screenshot: an arrow whose tip is the point, and on
-# the action that pressed there a ring around it. It is a pseudo-element on
-# the root, added by Playwright for the capture only (screenshot(style=)), so
-# the page's own DOM and scripts never see it.
+# The cursor drawn on a screenshot: TinySuite's own pointer, the macOS-style
+# arrow from the product demo videos (tinysuite-site demos/shared/browser.mjs),
+# with the same outline and shadow. Its tip is the point. On the action that
+# pressed there it dips to 88% around the tip, as it does in the videos; the
+# brand has no ripples or rings on clicks. It is a pseudo-element on the root,
+# added by Playwright for the capture only (screenshot(style=)), so the page's
+# own DOM and scripts never see it.
 _CURSOR_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' width='22' height='28' viewBox='0 0 22 28'>"
-    "<path d='M1.5 1.5v21l5.6-5.2 3.6 8.4 3.6-1.6-3.6-8.2h7.6z' fill='black' stroke='white' "
-    "stroke-width='1.8' stroke-linejoin='round'/></svg>"
+    "<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'>"
+    "<path d='M5.5 3.2v19.1c0 .5.6.8 1 .4l4.3-4.1 2.8 6.4c.3.6 1 .9 1.6.6l1.6-.7c.6-.3.9-1 .6-1.6"
+    "l-2.8-6.3h5.9c.5 0 .8-.6.4-1L6.5 2.8c-.4-.4-1-.1-1 .4z' fill='black' stroke='white' "
+    "stroke-width='1.7' stroke-linejoin='round'/></svg>"
 )
-_RING_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'>"
-    "<circle cx='18' cy='18' r='15' fill='rgba(255,170,0,0.28)' stroke='rgb(255,140,0)' "
-    "stroke-width='2.5'/></svg>"
-)
+# Drawn at 1.5x the videos' 30px: the same pointer, but these pictures are
+# usually shown shrunk in a chat, where 30px all but disappears.
+_CURSOR_SCALE = 1.5
+_CURSOR_SIZE = 30 * _CURSOR_SCALE
+# Where the tip sits in the drawing.
+_CURSOR_TIP = (5.0 * _CURSOR_SCALE, 3.0 * _CURSOR_SCALE)
+_PRESS_SCALE = 0.88
 
 
 def _svg_url(svg: str) -> str:
@@ -74,15 +80,19 @@ def _svg_url(svg: str) -> str:
 
 
 def cursor_style(x: float, y: float, *, pressed: bool) -> str:
-    """The capture-only stylesheet that draws the cursor at (x, y) in CSS pixels."""
-    layers = [f"{_svg_url(_CURSOR_SVG)} {x - 1.5:.1f}px {y - 1.5:.1f}px / 22px 28px no-repeat"]
-    if pressed:
-        layers.append(f"{_svg_url(_RING_SVG)} {x - 18:.1f}px {y - 18:.1f}px / 36px 36px no-repeat")
+    """The capture-only stylesheet that draws the cursor with its tip at (x, y) in CSS pixels."""
+    scale = _PRESS_SCALE if pressed else 1.0
+    size = _CURSOR_SIZE * scale
+    left = x - _CURSOR_TIP[0] * scale
+    top = y - _CURSOR_TIP[1] * scale
     return (
         ":root::after { content: '' !important; display: block !important; position: fixed !important; "
-        "inset: 0 !important; z-index: 2147483647 !important; pointer-events: none !important; "
+        f"left: {left:.1f}px !important; top: {top:.1f}px !important; right: auto !important; bottom: auto !important; "
+        f"width: {size:.1f}px !important; height: {size:.1f}px !important; margin: 0 !important; padding: 0 !important; "
+        "border: 0 !important; z-index: 2147483647 !important; pointer-events: none !important; "
         "transform: none !important; opacity: 1 !important; "
-        f"background: {', '.join(layers)} !important; }}"
+        f"background: {_svg_url(_CURSOR_SVG)} 0 0 / 100% 100% no-repeat !important; "
+        "filter: drop-shadow(0 4.5px 7.5px rgba(0, 0, 0, .28)) !important; }"
     )
 
 # The tool surface TinySearch exposes. Deliberately excludes anything that

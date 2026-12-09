@@ -351,15 +351,20 @@ class CallToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(closed.screenshot)
         self.assertEqual(session.screenshot.await_count, 1)
 
-    def test_the_cursor_style_draws_an_arrow_and_a_ring_only_when_pressed(self) -> None:
+    def test_the_cursor_tip_sits_on_the_point_and_dips_when_pressed(self) -> None:
         resting = bt.cursor_style(100, 50, pressed=False)
         pressed = bt.cursor_style(100, 50, pressed=True)
         self.assertIn(":root::after", resting)
         self.assertIn("pointer-events: none", resting)
-        self.assertIn("98.5px 48.5px", resting, "the arrow's tip sits on the point")
-        self.assertEqual(resting.count("data:image/svg+xml"), 1)
-        self.assertEqual(pressed.count("data:image/svg+xml"), 2)
-        self.assertIn("82.0px 32.0px", pressed, "the ring is centred on the point")
+        # The tip is 7.5px in and 4.5px down in the 45px drawing.
+        self.assertIn("left: 92.5px", resting)
+        self.assertIn("top: 45.5px", resting)
+        self.assertIn("width: 45.0px", resting)
+        # Pressed: 88% around the tip, so the tip stays on the point.
+        self.assertIn("width: 39.6px", pressed)
+        self.assertIn("left: 93.4px", pressed)
+        self.assertIn("top: 46.0px", pressed)
+        self.assertEqual(pressed.count("data:image/svg+xml"), 1, "a dip, never a ring")
         self.assertNotIn("<", pressed, "the SVG is escaped for a CSS url()")
 
 
@@ -391,7 +396,7 @@ class CursorTests(unittest.IsolatedAsyncioTestCase):
         shot = await session.screenshot()
         self.assertEqual(shot.cursor, {"x": 120, "y": 210, "pressed": True})
         self.assertEqual((shot.width, shot.height), (1280, 720))
-        self.assertIn("118.5px 208.5px", page.screenshot.call_args.kwargs["style"])
+        self.assertIn("left: 113.4px", page.screenshot.call_args.kwargs["style"])
 
         # The next picture keeps the pointer where it was, no longer pressing.
         again = await session.screenshot()
