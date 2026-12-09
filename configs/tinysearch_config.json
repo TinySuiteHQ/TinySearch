@@ -65,7 +65,7 @@
   "browser_snapshot_depth": 0,
   "_comment_browser_response_char_budget": "Maximum characters returned from one browser tool call before truncation. Zero disables capping.",
   "browser_response_char_budget": 20000,
-  "_comment_browser_screenshots": "Also return a small JPEG of the page after each browser action, marked for the user (audience: user), for clients that show the browser at work. Off by default: a client that ignores the audience mark would send every picture to its model.",
+  "_comment_browser_screenshots": "Also return a small JPEG of the page after each browser action, marked for the user (audience: user), for clients that show the browser at work. A pointer marks where the last click or type landed. Off by default: a client that ignores the audience mark would send every picture to its model. See docs/browser-screenshots.md.",
   "browser_screenshots": false,
   "_comment_browser_idle_shutdown_seconds": "Close a warm scraper or interactive browser session after this many idle seconds.",
   "browser_idle_shutdown_seconds": 300,

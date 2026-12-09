@@ -445,12 +445,16 @@ async def _browser(name: str, **arguments: Any) -> CallToolResult:
         shown = view.text
         content: list[TextContent | ImageContent] = [TextContent(type="text", text=view.text)]
         if view.screenshot:
+            shot = view.screenshot
             content.append(
                 ImageContent(
                     type="image",
-                    data=base64.b64encode(view.screenshot).decode("ascii"),
+                    data=base64.b64encode(shot.data).decode("ascii"),
                     mimeType="image/jpeg",
                     annotations=Annotations(audience=["user"]),
+                    # The cursor is drawn on the picture; its position is here too,
+                    # for a client that animates its own pointer between actions.
+                    _meta={"tinysearch/screenshot": {"width": shot.width, "height": shot.height, "cursor": shot.cursor}},
                 )
             )
         # structuredContent keeps the {"result": text} shape these tools always had.

@@ -49,6 +49,41 @@ MINIMUM_PLAYWRIGHT_VERSION = "1.59"
 # after every action (tens of kilobytes), never a full-page capture.
 SCREENSHOT_QUALITY = 55
 SCREENSHOT_TIMEOUT_MS = 3000
+# How long to spend finding where a click or type lands, for the cursor drawn
+# on the picture. Past it the action goes ahead and the picture has no cursor.
+AIM_TIMEOUT_MS = 1500
+
+# The cursor drawn on a screenshot: an arrow whose tip is the point, and on
+# the action that pressed there a ring around it. It is a pseudo-element on
+# the root, added by Playwright for the capture only (screenshot(style=)), so
+# the page's own DOM and scripts never see it.
+_CURSOR_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='22' height='28' viewBox='0 0 22 28'>"
+    "<path d='M1.5 1.5v21l5.6-5.2 3.6 8.4 3.6-1.6-3.6-8.2h7.6z' fill='black' stroke='white' "
+    "stroke-width='1.8' stroke-linejoin='round'/></svg>"
+)
+_RING_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'>"
+    "<circle cx='18' cy='18' r='15' fill='rgba(255,170,0,0.28)' stroke='rgb(255,140,0)' "
+    "stroke-width='2.5'/></svg>"
+)
+
+
+def _svg_url(svg: str) -> str:
+    return "url(\"data:image/svg+xml," + svg.replace("<", "%3C").replace(">", "%3E").replace("#", "%23") + "\")"
+
+
+def cursor_style(x: float, y: float, *, pressed: bool) -> str:
+    """The capture-only stylesheet that draws the cursor at (x, y) in CSS pixels."""
+    layers = [f"{_svg_url(_CURSOR_SVG)} {x - 1.5:.1f}px {y - 1.5:.1f}px / 22px 28px no-repeat"]
+    if pressed:
+        layers.append(f"{_svg_url(_RING_SVG)} {x - 18:.1f}px {y - 18:.1f}px / 36px 36px no-repeat")
+    return (
+        ":root::after { content: '' !important; display: block !important; position: fixed !important; "
+        "inset: 0 !important; z-index: 2147483647 !important; pointer-events: none !important; "
+        "transform: none !important; opacity: 1 !important; "
+        f"background: {', '.join(layers)} !important; }}"
+    )
 
 # The tool surface TinySearch exposes. Deliberately excludes anything that
 # evaluates arbitrary code in the page, and anything with a real-world side
@@ -292,6 +327,12 @@ class BrowserSession:
         self._lock = asyncio.Lock()
         self._last_used = time.monotonic()
         self._idle_task: asyncio.Task[None] | None = None
+        # The pointer, for screenshots only: where the last click or type
+        # landed (viewport CSS pixels), and whether the current action pressed
+        # there. `aiming` is set per call while browser_screenshots is on.
+        self.aiming = False
+        self._cursor: tuple[float, float] | None = None
+        self._pressed = False
 
     @property
     def holds_slot(self) -> bool:
@@ -364,20 +405,51 @@ class BrowserSession:
     def idle_seconds(self) -> float:
         return time.monotonic() - self._last_used
 
-    async def screenshot(self) -> bytes | None:
+    async def screenshot(self) -> Screenshot | None:
         """A small JPEG of what the page shows now, or None if it cannot be had.
 
         For the person watching, not the model: the caller marks it so. A
-        failed picture never fails the action it follows.
+        failed picture never fails the action it follows. The cursor stays
+        where the last click or type left it, as a real pointer would.
         """
+        pressed, self._pressed = self._pressed, False
         if self._page is None or self._page.is_closed():
             return None
+        viewport = self._page.viewport_size or {}
+        width, height = viewport.get("width"), viewport.get("height")
+        cursor = self._cursor
+        if cursor and width and height and not (0 <= cursor[0] <= width and 0 <= cursor[1] <= height):
+            cursor = None
         try:
-            return await self._page.screenshot(
-                type="jpeg", quality=SCREENSHOT_QUALITY, scale="css", timeout=SCREENSHOT_TIMEOUT_MS
+            data = await self._page.screenshot(
+                type="jpeg", quality=SCREENSHOT_QUALITY, scale="css", timeout=SCREENSHOT_TIMEOUT_MS,
+                style=cursor_style(*cursor, pressed=pressed) if cursor else None,
             )
         except Exception:
             return None
+        return Screenshot(
+            data,
+            width=width,
+            height=height,
+            cursor={"x": round(cursor[0]), "y": round(cursor[1]), "pressed": pressed} if cursor else None,
+        )
+
+    async def _aim(self, locator: Any) -> None:
+        """Note where an action on `locator` lands, for the cursor in the next picture.
+
+        Only while screenshots are on. Scrolls the element into view first, as
+        the click itself would, so the point is on screen. Never fails the action.
+        """
+        if not self.aiming:
+            return
+        try:
+            await locator.scroll_into_view_if_needed(timeout=AIM_TIMEOUT_MS)
+            box = await locator.bounding_box(timeout=AIM_TIMEOUT_MS)
+        except Exception:
+            return
+        if box:
+            self._cursor = (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            self._pressed = True
 
     # --- snapshot helpers -------------------------------------------------
 
@@ -438,6 +510,8 @@ class BrowserSession:
         # with one before a real browser is let through, so it is not yet a
         # refusal. Only scrape_urls adds to the shared memory.
         await page.goto(url, wait_until="domcontentloaded")
+        # A new page: nothing has been pointed at on it yet.
+        self._cursor = None
         return await self._observation(depth, find)
 
     async def look(
@@ -460,7 +534,9 @@ class BrowserSession:
         find: str | None = None,
     ) -> str:
         page = await self.page()
-        await page.locator(f"aria-ref={_validate_ref(target)}").click()
+        locator = page.locator(f"aria-ref={_validate_ref(target)}")
+        await self._aim(locator)
+        await locator.click()
         return await self._observation(depth, find)
 
     async def type(
@@ -473,6 +549,7 @@ class BrowserSession:
     ) -> str:
         page = await self.page()
         locator = page.locator(f"aria-ref={_validate_ref(target)}")
+        await self._aim(locator)
         await locator.fill(text)
         if submit:
             await locator.press("Enter")
@@ -624,11 +701,26 @@ async def call_tool(
 
 
 @dataclass(frozen=True)
+class Screenshot:
+    """A JPEG of the viewport, its size in CSS pixels, and where the cursor is drawn on it.
+
+    `cursor` is {"x", "y", "pressed"} in the same pixels, or None when nothing
+    on this page has been pointed at; `pressed` is true on the action that
+    clicked or typed there.
+    """
+
+    data: bytes
+    width: int | None = None
+    height: int | None = None
+    cursor: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
 class BrowserView:
     """What one browser call returns: the text for the model, and a picture for the person."""
 
     text: str
-    screenshot: bytes | None = None
+    screenshot: Screenshot | None = None
 
 
 async def call_tool_view(
@@ -668,7 +760,8 @@ async def call_tool_view(
             "tabs": session.tabs,
             "close": session.close_browser,
         }[name]
-        shot: bytes | None = None
+        shot: Screenshot | None = None
+        session.aiming = bool(config.get("browser_screenshots"))
         try:
             result = await method(**arguments)
             # Not after close: there is no page left, and asking for one would start a browser.

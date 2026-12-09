@@ -340,15 +340,96 @@ class CallToolTests(unittest.IsolatedAsyncioTestCase):
         session = MagicMock()
         session.look = AsyncMock(return_value="page")
         session.close_browser = AsyncMock(return_value="closed")
-        session.screenshot = AsyncMock(return_value=b"jpeg")
+        shot = bt.Screenshot(b"jpeg", 1280, 720)
+        session.screenshot = AsyncMock(return_value=shot)
         with patch.object(bt, "get_session", return_value=session):
             off = await bt.call_tool_view("look", normalize_config())
             on = await bt.call_tool_view("look", normalize_config({"browser_screenshots": "on"}))
             closed = await bt.call_tool_view("close", normalize_config({"browser_screenshots": True}))
         self.assertIsNone(off.screenshot)
-        self.assertEqual(on.screenshot, b"jpeg")
+        self.assertIs(on.screenshot, shot)
         self.assertIsNone(closed.screenshot)
         self.assertEqual(session.screenshot.await_count, 1)
+
+    def test_the_cursor_style_draws_an_arrow_and_a_ring_only_when_pressed(self) -> None:
+        resting = bt.cursor_style(100, 50, pressed=False)
+        pressed = bt.cursor_style(100, 50, pressed=True)
+        self.assertIn(":root::after", resting)
+        self.assertIn("pointer-events: none", resting)
+        self.assertIn("98.5px 48.5px", resting, "the arrow's tip sits on the point")
+        self.assertEqual(resting.count("data:image/svg+xml"), 1)
+        self.assertEqual(pressed.count("data:image/svg+xml"), 2)
+        self.assertIn("82.0px 32.0px", pressed, "the ring is centred on the point")
+        self.assertNotIn("<", pressed, "the SVG is escaped for a CSS url()")
+
+
+class CursorTests(unittest.IsolatedAsyncioTestCase):
+    """Where the cursor is drawn: set by click and type, kept like a real pointer."""
+
+    def _session(self) -> tuple[bt.BrowserSession, MagicMock]:
+        session = bt.BrowserSession(normalize_config())
+        page = MagicMock()
+        page.is_closed.return_value = False
+        page.viewport_size = {"width": 1280, "height": 720}
+        page.screenshot = AsyncMock(return_value=b"jpeg")
+        page.goto = AsyncMock()
+        locator = MagicMock()
+        locator.scroll_into_view_if_needed = AsyncMock()
+        locator.bounding_box = AsyncMock(return_value={"x": 100, "y": 200, "width": 40, "height": 20})
+        locator.click = AsyncMock()
+        locator.fill = AsyncMock()
+        page.locator.return_value = locator
+        session._page = page
+        session.page = AsyncMock(return_value=page)
+        session._observation = AsyncMock(return_value="view")
+        return session, page
+
+    async def test_a_click_puts_the_pressed_cursor_on_the_middle_of_its_target(self) -> None:
+        session, page = self._session()
+        session.aiming = True
+        await session.click("e1")
+        shot = await session.screenshot()
+        self.assertEqual(shot.cursor, {"x": 120, "y": 210, "pressed": True})
+        self.assertEqual((shot.width, shot.height), (1280, 720))
+        self.assertIn("118.5px 208.5px", page.screenshot.call_args.kwargs["style"])
+
+        # The next picture keeps the pointer where it was, no longer pressing.
+        again = await session.screenshot()
+        self.assertEqual(again.cursor, {"x": 120, "y": 210, "pressed": False})
+
+    async def test_typing_points_at_the_field_too(self) -> None:
+        session, _ = self._session()
+        session.aiming = True
+        await session.type("e2", "hello")
+        self.assertEqual((await session.screenshot()).cursor["pressed"], True)
+
+    async def test_navigating_clears_the_cursor(self) -> None:
+        session, page = self._session()
+        session.aiming = True
+        await session.click("e1")
+        await session.navigate("https://example.com")
+        shot = await session.screenshot()
+        self.assertIsNone(shot.cursor)
+        self.assertIsNone(page.screenshot.call_args.kwargs["style"])
+
+    async def test_without_screenshots_nothing_is_measured(self) -> None:
+        session, page = self._session()
+        await session.click("e1")
+        page.locator.return_value.bounding_box.assert_not_awaited()
+        page.locator.return_value.scroll_into_view_if_needed.assert_not_awaited()
+
+    async def test_an_element_that_cannot_be_measured_still_gets_clicked(self) -> None:
+        session, page = self._session()
+        session.aiming = True
+        page.locator.return_value.bounding_box = AsyncMock(side_effect=TimeoutError("gone"))
+        await session.click("e1")
+        page.locator.return_value.click.assert_awaited_once()
+        self.assertIsNone((await session.screenshot()).cursor)
+
+    async def test_a_cursor_off_screen_is_not_drawn(self) -> None:
+        session, page = self._session()
+        session._cursor = (5000, 10)
+        self.assertIsNone((await session.screenshot()).cursor)
 
 
 class _Connection:
@@ -570,13 +651,16 @@ class McpAdapterOwnershipTests(unittest.IsolatedAsyncioTestCase):
         from tinysearch.servers import mcp_server
 
         with patch("tinysearch.services.browser_tool_service.call_tool_view",
-                   AsyncMock(return_value=bt.BrowserView("- Page URL: x", b"\xff\xd8jpeg"))):
+                   AsyncMock(return_value=bt.BrowserView("- Page URL: x", bt.Screenshot(
+                       b"\xff\xd8jpeg", 1280, 720, {"x": 5, "y": 6, "pressed": True})))):
             result = await mcp_server._browser("look")
         text, image = result.content
         self.assertEqual(text.text, "- Page URL: x")
         self.assertEqual(image.mimeType, "image/jpeg")
         self.assertEqual(image.annotations.audience, ["user"])
         self.assertEqual(result.structuredContent, {"result": "- Page URL: x"})
+        self.assertEqual(image.meta, {"tinysearch/screenshot": {
+            "width": 1280, "height": 720, "cursor": {"x": 5, "y": 6, "pressed": True}}})
 
     async def test_without_a_screenshot_it_is_text_alone(self) -> None:
         from tinysearch.servers import mcp_server
