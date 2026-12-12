@@ -308,3 +308,26 @@ class BrowserToolTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SessionStartTests(unittest.IsolatedAsyncioTestCase):
+    """A browser session installs a missing Chromium first, as scrape_urls does."""
+
+    def _session(self, **config: object) -> bt.BrowserSession:
+        session = bt.BrowserSession(normalize_config(config))
+        context = MagicMock(new_page=AsyncMock(return_value=MagicMock()))
+        session._runtime = MagicMock(new_context=AsyncMock(return_value=context))
+        return session
+
+    async def test_start_installs_chromium_when_missing(self) -> None:
+        session = self._session()
+        with patch("tinysearch.services.browser_bundle_service.ensure_chromium_sync") as ensure:
+            await session.start()
+        ensure.assert_called_once_with()
+        session._runtime.new_context.assert_awaited_once()
+
+    async def test_with_an_external_browser_nothing_is_installed(self) -> None:
+        session = self._session(browser_cdp_url="http://browser:9222")
+        with patch("tinysearch.services.browser_bundle_service.ensure_chromium_sync") as ensure:
+            await session.start()
+        ensure.assert_not_called()
