@@ -97,7 +97,7 @@ The full reference lives at **[tinysuite.dev/docs/tinysearch](https://tinysuite.
 | [Configuration](https://tinysuite.dev/docs/tinysearch/#configuration) | Every setting and environment variable: search backends, browser, CDP, proxies, the fallback fetcher |
 | [Troubleshooting](https://tinysuite.dev/docs/tinysearch/#troubleshooting) | Installation checks and common failures |
 
-In this repository: [docs/token-savings.md](docs/token-savings.md) is the benchmark and the script to rerun it, [docs/fallback-fetcher.md](docs/fallback-fetcher.md) is the full contract a fallback fetch service implements, and [configs/tinysearch_config.json](configs/tinysearch_config.json) is an annotated example configuration.
+In this repository: [docs/token-savings.md](docs/token-savings.md) is the benchmark and the script to rerun it, [docs/fallback-fetcher.md](docs/fallback-fetcher.md) is the full contract a fallback fetch service implements, [docs/fallback-browser.md](docs/fallback-browser.md) covers a second browser TinySearch can use when a page answers HTTP 403, 429 or 503, and [configs/tinysearch_config.json](configs/tinysearch_config.json) is an annotated example configuration.
 
 ## Development
 

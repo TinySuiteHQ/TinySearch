@@ -15,7 +15,12 @@ from docx import Document
 from pypdf import PdfReader
 from rank_bm25 import BM25Okapi
 
-from tinysearch.services.browser_runtime_service import PlaywrightRuntime
+from tinysearch.services.browser_runtime_service import (
+    FallbackBrowserError,
+    PlaywrightRuntime,
+    REFUSED_STATUSES,
+    settle_refused,
+)
 from tinysearch.services.snapshot_text_service import clean_snapshot
 from tinysearch.services.text_chunking_service import chunk_text
 from tinysearch.services.url_safety_service import assert_url_is_fetchable
@@ -428,8 +433,23 @@ class DirectPlaywrightCrawler:
         return page, "", None
 
     async def arun(self, *, url: str, config: Any = None) -> dict[str, Any]:
+        """Load the page in the browser and read it.
+
+        When the local load answers 403, 429 or 503 and a fallback browser
+        is configured, the page is loaded there instead. If that fails,
+        the local answer stands, for the caller's own fallbacks to handle.
+        """
         del config
-        context = await self._runtime.new_context()
+        result = await self._load(url, fallback=False)
+        if result["metadata"].get("status") in REFUSED_STATUSES and self._runtime.has_fallback:
+            try:
+                return await self._load(url, fallback=True)
+            except FallbackBrowserError:
+                pass
+        return result
+
+    async def _load(self, url: str, *, fallback: bool) -> dict[str, Any]:
+        context = await self._runtime.new_context(fallback=fallback)
         try:
             await context.route("**/*", _route_scrape_request)
             page = await context.new_page()
@@ -441,6 +461,8 @@ class DirectPlaywrightCrawler:
 
                     raise DocumentResponse(url) from exc
                 raise
+            if fallback:
+                response = await settle_refused(page, response)
             await self._settle(page)
             html = await page.content()
             text = await _accessibility_text(page)

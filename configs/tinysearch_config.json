@@ -59,6 +59,8 @@
   "browser_backend": "playwright",
   "_comment_browser_cdp_url": "Optional external Chrome DevTools Protocol endpoint, used by both scraping and the browser tools. Leave empty to launch a local Chromium. Keep remote CDP endpoints private and authenticated.",
   "browser_cdp_url": "",
+  "_comment_browser_fallback_url": "Optional remote browser, served over Playwright's own protocol (ws:// or wss://), for pages that answer the local browser with HTTP 403, 429 or 503. scrape_urls reads such a page there instead, and a browser_navigate that gets one of those answers moves its session there, so the browser_act calls after it carry on in the same browser. Leave empty to use only the local browser. The remote browser must run the same Playwright version as TinySearch. Keep the endpoint private. See docs/fallback-browser.md.",
+  "browser_fallback_url": "",
   "_comment_browser_storage_state_path": "Optional Playwright storage-state JSON file holding cookies and local storage. Sessions are isolated and seed from this file, so a cookie or consent banner is accepted once rather than on every navigation. Server-side only: never exposed to a model or over HTTP.",
   "browser_storage_state_path": "",
   "_comment_browser_snapshot_depth": "Default maximum accessibility-tree depth per snapshot. A smaller depth returns a shallower but still valid tree and costs far fewer tokens. Zero means unlimited.",

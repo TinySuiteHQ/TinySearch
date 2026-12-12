@@ -20,12 +20,13 @@ from tinysearch.services.site_crawl_service import BrowserCrawlerSession
 from tinysearch.telemetry import configure_from_environment, shutdown as shutdown_telemetry
 
 
-# Settings that let a caller reach outside the HTTP surface: an external
-# browser endpoint, a cookie/storage file, the switch that launches or
+# Settings that let a caller reach outside the HTTP surface: an external or
+# fallback browser endpoint, a cookie/storage file, the switch that launches or
 # attaches to Playwright, and the fallback fetch service. All are operator
 # decisions made at startup, never over the API.
 _OPERATOR_MANAGED_CONFIG_FIELDS = frozenset({
     "browser_cdp_url",
+    "browser_fallback_url",
     "browser_backend",
     "browser_storage_state_path",
     "browser_proxy_server",
@@ -179,6 +180,7 @@ async def get_config_endpoint() -> dict[str, Any]:
             if (
                 key in (
                     "browser_cdp_url",
+                    "browser_fallback_url",
                     "browser_storage_state_path",
                     "scrape_fallback_fetcher_url",
                 )

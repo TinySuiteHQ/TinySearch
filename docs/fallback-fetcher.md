@@ -10,6 +10,9 @@ TinySearch defines the contract below. What runs behind it -- a separate
 rendering service, a hosted fetch API, or anything else that speaks the
 contract -- is your choice, and it is off unless you configure it.
 
+For a second *browser* rather than an HTML service, used by the browser tools
+as well as `scrape_urls`, see [fallback-browser.md](fallback-browser.md).
+
 ## When it is used
 
 After its own render, TinySearch asks the fallback fetcher for an HTML page
@@ -60,9 +63,10 @@ whole server process, not per conversation. `0` turns it off.
 
 `browser_navigate` checks the same memory: a host that `scrape_urls`
 remembered fails `browser_navigate` before a browser is started. The browser
-never adds to the memory, though. Challenge pages (Cloudflare's "Just a
-moment...", for example) answer 403 or 503 before a real browser is let
-through, so a status the browser sees is not treated as a refusal.
+never adds to the memory, though: a page can answer 403 or 503 and still
+load afterwards, so a status the browser sees is not remembered. With a
+[fallback browser](fallback-browser.md) configured, `browser_navigate` doesn't
+check the memory.
 `browser_act` is not gated: it works on a page that is already open.
 
 ## Settings

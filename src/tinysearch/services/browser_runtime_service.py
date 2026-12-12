@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import os
 import secrets
@@ -10,6 +11,7 @@ from collections.abc import Mapping
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from tinysearch.paths import private_file
 
@@ -53,6 +55,86 @@ def _ensure_shutdown_noise_filtered() -> None:
 
 
 _SHARED = object()
+
+# Statuses that send a page load to the fallback browser. 404 and 410 never do.
+REFUSED_STATUSES = frozenset({403, 429, 503})
+FALLBACK_CONNECT_TIMEOUT_MS = 15_000
+# How long a page in the fallback browser may take to load another document
+# after a first answer with one of those statuses.
+FALLBACK_SETTLE_SECONDS = 15.0
+
+
+class FallbackBrowserError(RuntimeError):
+    """The fallback browser (browser_fallback_url) could not be reached."""
+
+
+def refused(response: Any) -> bool:
+    """Whether a page load's main response has one of REFUSED_STATUSES."""
+    return getattr(response, "status", None) in REFUSED_STATUSES
+
+
+async def settle_refused(page: Any, response: Any, seconds: float = FALLBACK_SETTLE_SECONDS) -> Any:
+    """The response a page ends on, giving a first answer with one of REFUSED_STATUSES time to be replaced.
+
+    A page can answer with one of those statuses and load another document by
+    itself a moment later. This waits, up to ``seconds``, for
+    the main frame's next document with another status, for the page to
+    switch to it (its answer arrives a moment before), and for it to load.
+    Changes to the address alone (history updates) do not count. Without such
+    a document the first answer stands.
+    """
+    if not refused(response):
+        return response
+
+    loop = asyncio.get_running_loop()
+    switched = loop.create_future()
+    answer: list[Any] = []
+
+    def on_response(candidate: Any) -> None:
+        with suppress(Exception):
+            if (
+                not answer
+                and candidate.request.is_navigation_request()
+                and candidate.frame == page.main_frame
+                and candidate.status not in REFUSED_STATUSES
+            ):
+                answer.append(candidate)
+
+    def on_navigated(frame: Any) -> None:
+        if answer and frame == page.main_frame and not switched.done():
+            switched.set_result(None)
+
+    page.on("response", on_response)
+    page.on("framenavigated", on_navigated)
+    try:
+        await asyncio.wait_for(switched, seconds)
+    except (TimeoutError, asyncio.TimeoutError):
+        return response
+    finally:
+        page.remove_listener("response", on_response)
+        page.remove_listener("framenavigated", on_navigated)
+    with suppress(Exception):
+        await page.wait_for_load_state("domcontentloaded", timeout=seconds * 1000)
+    return answer[0]
+
+
+def fallback_endpoint(url: str) -> str:
+    """Host and port of the fallback browser, for messages: its path may hold a token."""
+    parts = urlsplit(url)
+    return f"{parts.hostname}:{parts.port}" if parts.port else str(parts.hostname)
+
+
+def _fallback_connect_error(url: str, exc: Exception) -> str:
+    message = f"fallback browser at {fallback_endpoint(url)} could not be reached ({type(exc).__name__})"
+    if "version" in str(exc).lower():
+        try:
+            from importlib.metadata import version
+
+            ours = version("playwright")
+        except Exception:
+            ours = "the same version"
+        message += f"; it must run Playwright {ours}, the version TinySearch uses"
+    return message
 
 
 def storage_state_for(config: Mapping[str, Any], principal: str | None) -> Path | None:
@@ -110,10 +192,36 @@ class PlaywrightRuntime:
         self._browser: Any = None
         self._owns_browser = True
         self._next_proxy_index = 0
+        # The fallback browser (browser_fallback_url), connected on first use.
+        self._fallback_browser: Any = None
+        self._fallback_lock = asyncio.Lock()
 
     @property
     def started(self) -> bool:
         return self._browser is not None
+
+    @property
+    def has_fallback(self) -> bool:
+        """Whether a fallback browser is configured for pages the local one is refused."""
+        return bool(str(self._config.get("browser_fallback_url") or "").strip())
+
+    async def _fallback(self) -> Any:
+        """The connected fallback browser, connecting (or reconnecting) when needed."""
+        async with self._fallback_lock:
+            browser = self._fallback_browser
+            if browser is not None and browser.is_connected():
+                return browser
+            await self.start()
+            url = str(self._config.get("browser_fallback_url") or "").strip()
+            try:
+                # A browser served over Playwright's protocol answers to any
+                # engine name, so the remote may be Firefox or Chromium.
+                self._fallback_browser = await self._playwright.firefox.connect(
+                    url, timeout=FALLBACK_CONNECT_TIMEOUT_MS
+                )
+            except Exception as exc:
+                raise FallbackBrowserError(_fallback_connect_error(url, exc)) from exc
+            return self._fallback_browser
 
     def storage_state_path(self) -> Path | None:
         return self._storage_state  # type: ignore[return-value]
@@ -150,7 +258,13 @@ class PlaywrightRuntime:
         *,
         apply_action_timeout: bool = False,
         java_script_enabled: bool = True,
+        fallback: bool = False,
     ) -> Any:
+        """A fresh context in the local browser, or with ``fallback`` in the fallback browser.
+
+        A fallback context starts empty: the saved session file and the
+        proxies are for the local browser, and the fallback browser has its own.
+        """
         await self.start()
         if self._browser is None:
             raise RuntimeError("Playwright browser failed to start")
@@ -158,14 +272,18 @@ class PlaywrightRuntime:
         options: dict[str, Any] = {"locale": "en-US"}
         if not java_script_enabled:
             options["java_script_enabled"] = False
-        state = self.storage_state_path()
-        if state is not None and state.is_file():
-            options["storage_state"] = str(state)
-        proxy = self._next_proxy()
-        if proxy is not None:
-            options["proxy"] = proxy
+        if fallback:
+            browser = await self._fallback()
+        else:
+            browser = self._browser
+            state = self.storage_state_path()
+            if state is not None and state.is_file():
+                options["storage_state"] = str(state)
+            proxy = self._next_proxy()
+            if proxy is not None:
+                options["proxy"] = proxy
 
-        context = await self._browser.new_context(**options)
+        context = await browser.new_context(**options)
         if apply_action_timeout:
             context.set_default_timeout(
                 float(self._config.get("browser_action_timeout_seconds") or 10.0) * 1000
@@ -188,6 +306,11 @@ class PlaywrightRuntime:
             pass
 
     async def close(self) -> None:
+        fallback, self._fallback_browser = self._fallback_browser, None
+        if fallback is not None:
+            # A connected browser is not ours: close() only disconnects.
+            with suppress(Exception):
+                await fallback.close()
         browser, self._browser = self._browser, None
         playwright, self._playwright = self._playwright, None
         owns_browser, self._owns_browser = self._owns_browser, True

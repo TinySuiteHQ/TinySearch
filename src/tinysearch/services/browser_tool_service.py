@@ -36,11 +36,18 @@ import re
 import time
 import weakref
 from collections.abc import Mapping
+from contextlib import suppress
 from dataclasses import dataclass
 from typing import Any
 
 from tinysearch.services.blocked_host_cache import SHARED_REFUSED_HOSTS
-from tinysearch.services.browser_runtime_service import PlaywrightRuntime, storage_state_for
+from tinysearch.services.browser_runtime_service import (
+    FallbackBrowserError,
+    PlaywrightRuntime,
+    refused,
+    settle_refused,
+    storage_state_for,
+)
 from tinysearch.telemetry import span_scope
 
 MINIMUM_PLAYWRIGHT_VERSION = "1.59"
@@ -343,6 +350,9 @@ class BrowserSession:
         self.aiming = False
         self._cursor: tuple[float, float] | None = None
         self._pressed = False
+        # True once a navigate that got a 403, 429 or 503 moved this session
+        # to the fallback browser; it stays there until closed.
+        self.on_fallback = False
 
     @property
     def holds_slot(self) -> bool:
@@ -371,7 +381,11 @@ class BrowserSession:
         if idle_task is not None and idle_task is not asyncio.current_task():
             idle_task.cancel()
         async with self._lock:
-            await self._runtime.persist_storage_state(self._context)
+            # The fallback browser's cookies are its own: never saved to the
+            # caller's session file.
+            if not self.on_fallback:
+                await self._runtime.persist_storage_state(self._context)
+            self.on_fallback = False
             if self._context is not None:
                 try:
                     await self._context.close()
@@ -516,13 +530,42 @@ class BrowserSession:
         find: str | None = None,
     ) -> str:
         page = await self.page()
-        # A 403/503 the browser sees is not remembered: challenge pages answer
-        # with one before a real browser is let through, so it is not yet a
-        # refusal. Only scrape_urls adds to the shared memory.
-        await page.goto(url, wait_until="domcontentloaded")
+        # A 403/503 the browser sees is not remembered: a page can answer
+        # with one and still load afterwards. Only scrape_urls adds to the
+        # shared memory.
+        response = await page.goto(url, wait_until="domcontentloaded")
+        if refused(response) and not self.on_fallback and self._runtime.has_fallback:
+            fallback_page = await self._move_to_fallback()
+            if fallback_page is not None:
+                page = fallback_page
+                response = await page.goto(url, wait_until="domcontentloaded")
+        if self.on_fallback:
+            await settle_refused(page, response)
         # A new page: nothing has been pointed at on it yet.
         self._cursor = None
         return await self._observation(depth, find)
+
+    async def _move_to_fallback(self) -> Any | None:
+        """Carry this session over to the fallback browser; None if it cannot be reached.
+
+        The local cookies go along, so sign-ins carry over. The local browser's
+        tabs close, and every later action runs in the fallback browser.
+        """
+        try:
+            context = await self._runtime.new_context(apply_action_timeout=True, fallback=True)
+        except FallbackBrowserError:
+            return None
+        with suppress(Exception):
+            cookies = await self._context.cookies()
+            if cookies:
+                await context.add_cookies(cookies)
+        await self._runtime.persist_storage_state(self._context)
+        with suppress(Exception):
+            await self._context.close()
+        self._context = context
+        self._page = await context.new_page()
+        self.on_fallback = True
+        return self._page
 
     async def look(
         self,
@@ -746,8 +789,13 @@ async def call_tool_view(
         raise BrowserToolError(f"unknown browser tool {name!r}")
     # Checked before a session is taken, so a refused host never starts a
     # browser. Only navigate is gated: the other actions work on a page that
-    # is already open, and a browser is no way around a site's refusal.
-    if name == "navigate" and _refused_host_ttl(config) > 0:
+    # is already open. With a fallback browser configured nothing is gated:
+    # the fallback browser may load a host that is in the memory.
+    if (
+        name == "navigate"
+        and _refused_host_ttl(config) > 0
+        and not str(config.get("browser_fallback_url") or "").strip()
+    ):
         url = str(arguments.get("url") or "")
         refusal = SHARED_REFUSED_HOSTS.refusal_for(url)
         if refusal is not None:
@@ -782,6 +830,7 @@ async def call_tool_view(
         except Exception as exc:
             raise BrowserToolError(f"{name} failed: {exc}") from exc
         finally:
+            telemetry.set_attributes({"tinysearch.browser.fallback": session.on_fallback})
             session.schedule_idle_shutdown()
             # Nothing is open (a failed start, close() on a fresh session):
             # the slot goes back now rather than waiting for an idle timer
