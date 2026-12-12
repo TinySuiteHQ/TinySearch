@@ -93,6 +93,10 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Date for the system package layer
+        id: today
+        run: echo "value=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build local image for vulnerability scan
         uses: docker/build-push-action@v7
         with:
@@ -102,6 +106,7 @@ jobs:
           push: false
           build-args: |
             TINYSEARCH_VERSION=${{ steps.version.outputs.value }}
+            SYSTEM_PACKAGES_DATE=${{ steps.today.outputs.value }}
           tags: ${{ env.IMAGE_NAME }}:scan
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -129,6 +134,7 @@ jobs:
           provenance: mode=max
           build-args: |
             TINYSEARCH_VERSION=${{ steps.version.outputs.value }}
+            SYSTEM_PACKAGES_DATE=${{ steps.today.outputs.value }}
           tags: ${{ steps.tags.outputs.value }}
           labels: |
             org.opencontainers.image.title=TinySearch MCP

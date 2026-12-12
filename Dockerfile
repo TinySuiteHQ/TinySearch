@@ -32,7 +32,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN apt-get update \
+# CI passes the day's date, so this layer (and the security updates it
+# installs) is rebuilt at least daily even when the build cache holds an older
+# copy. Builds without it keep the cache as before.
+ARG SYSTEM_PACKAGES_DATE=unset
+RUN echo "system packages as of ${SYSTEM_PACKAGES_DATE}" \
+    && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends ca-certificates gosu libatomic1 \
     && rm -rf /var/lib/apt/lists/*

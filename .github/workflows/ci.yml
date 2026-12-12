@@ -198,12 +198,18 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Date for the system package layer
+        id: today
+        run: echo "value=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build MCP image
         uses: docker/build-push-action@v7
         with:
           context: .
           load: true
           push: false
+          build-args: |
+            SYSTEM_PACKAGES_DATE=${{ steps.today.outputs.value }}
           tags: tinysearch:test
           cache-from: type=gha
           cache-to: type=gha,mode=max
