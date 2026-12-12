@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import faulthandler
 import os
 import sys
@@ -11,6 +12,7 @@ from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Settings as FastMCPSettings
+from mcp.types import Annotations, CallToolResult, ImageContent, TextContent
 from pydantic import Field
 from starlette.datastructures import Headers
 from starlette.routing import BaseRoute, Mount, Route
@@ -419,10 +421,15 @@ def _record(kind: str, result: dict[str, Any], started: float, shown: str) -> No
     )
 
 
-async def _browser(name: str, **arguments: Any) -> str:
-    """Run one browser tool against this client connection's own browser."""
+async def _browser(name: str, **arguments: Any) -> CallToolResult:
+    """Run one browser tool against this client connection's own browser.
+
+    The text is the result, for the model. With browser_screenshots on, a
+    JPEG of the page rides along marked audience=["user"]: for a client that
+    shows the browser at work, not for the model's context.
+    """
     from tinysearch.services.activity_service import record_quietly
-    from tinysearch.services.browser_tool_service import call_tool
+    from tinysearch.services.browser_tool_service import call_tool_view
     from tinysearch.services.management_service import current_principal
 
     _log(f"browser_{name} called")
@@ -432,10 +439,26 @@ async def _browser(name: str, **arguments: Any) -> str:
     shown = None
     try:
         # Each caller gets their own browser, and their own saved cookies.
-        shown = await call_tool(
+        view = await call_tool_view(
             name, load_tinysearch_config(), owner=_client_connection(), principal=principal, **arguments
         )
-        return shown
+        shown = view.text
+        content: list[TextContent | ImageContent] = [TextContent(type="text", text=view.text)]
+        if view.screenshot:
+            shot = view.screenshot
+            content.append(
+                ImageContent(
+                    type="image",
+                    data=base64.b64encode(shot.data).decode("ascii"),
+                    mimeType="image/jpeg",
+                    annotations=Annotations(audience=["user"]),
+                    # The cursor is drawn on the picture; its position is here too,
+                    # for a client that animates its own pointer between actions.
+                    _meta={"tinysearch/screenshot": {"width": shot.width, "height": shot.height, "cursor": shot.cursor}},
+                )
+            )
+        # structuredContent keeps the {"result": text} shape these tools always had.
+        return CallToolResult(content=content, structuredContent={"result": view.text})
     except Exception as exc:
         error_code = type(exc).__name__
         raise
@@ -508,7 +531,7 @@ async def browser_navigate_tool(
     url: Annotated[str, Field(description="Exact URL to open.")],
     find: Annotated[str, _FIND_FIELD] = "",
     depth: Annotated[int, _DEPTH_FIELD] = 0,
-) -> str:
+) -> Annotated[CallToolResult, str]:
     return await _browser("navigate", url=url, **_view_arguments(find, depth))
 
 
@@ -543,7 +566,7 @@ async def browser_act_tool(
     text_gone: Annotated[str, Field(description="wait_for: text to await disappearing.")] = "",
     tab_action: Annotated[str, Field(description="tabs: list|new|select|close.")] = "list",
     index: Annotated[int | None, Field(description="tabs: index for select/close.")] = None,
-) -> str:
+) -> Annotated[CallToolResult, str]:
     """Dispatch one folded browser action.
 
     `tabs` has its own list/new/select/close verb, which would collide with

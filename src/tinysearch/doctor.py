@@ -82,6 +82,31 @@ def _check_cdp_browser(cdp_url: str) -> tuple[bool, str]:
     return False, f"external CDP browser disconnected at {endpoint}"
 
 
+def _check_fallback_browser(url: str) -> tuple[bool, str]:
+    from tinysearch.services.browser_runtime_service import fallback_endpoint
+
+    endpoint = fallback_endpoint(url)
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False, "playwright is not installed"
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.firefox.connect(url, timeout=15_000)
+            try:
+                version = browser.version
+            finally:
+                browser.close()
+    except Exception as exc:
+        hint = ""
+        if "version" in str(exc).lower():
+            from importlib.metadata import version as package_version
+
+            hint = f"; it must run Playwright {package_version('playwright')}, the version TinySearch uses"
+        return False, f"could not connect to fallback browser at {endpoint} ({type(exc).__name__}){hint}"
+    return True, f"connected to fallback browser at {endpoint} (browser {version})"
+
+
 def _check_model(config: dict[str, Any]) -> tuple[bool, str]:
     backend = normalize_embedding_backend(str(config["embedding_backend"]))
     if backend != "onnx":
@@ -120,6 +145,11 @@ def run() -> int:
     )
     checks = [
         browser_check,
+        *(
+            [("fallback browser", *_check_fallback_browser(browser_fallback_url))]
+            if (browser_fallback_url := str(config.get("browser_fallback_url") or "").strip())
+            else []
+        ),
         ("model", *_check_model(config)),
         ("config dir writable", *_check_writable(config_path.parent)),
     ]

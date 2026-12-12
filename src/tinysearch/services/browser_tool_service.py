@@ -36,13 +36,71 @@ import re
 import time
 import weakref
 from collections.abc import Mapping
+from contextlib import suppress
+from dataclasses import dataclass
 from typing import Any
 
 from tinysearch.services.blocked_host_cache import SHARED_REFUSED_HOSTS
-from tinysearch.services.browser_runtime_service import PlaywrightRuntime, storage_state_for
+from tinysearch.services.browser_runtime_service import (
+    FallbackBrowserError,
+    PlaywrightRuntime,
+    refused,
+    settle_refused,
+    storage_state_for,
+)
 from tinysearch.telemetry import span_scope
 
 MINIMUM_PLAYWRIGHT_VERSION = "1.59"
+
+# browser_screenshots: a viewport JPEG small enough to stream to a chat page
+# after every action (tens of kilobytes), never a full-page capture.
+SCREENSHOT_QUALITY = 55
+SCREENSHOT_TIMEOUT_MS = 3000
+# How long to spend finding where a click or type lands, for the cursor drawn
+# on the picture. Past it the action goes ahead and the picture has no cursor.
+AIM_TIMEOUT_MS = 1500
+
+# The cursor drawn on a screenshot: TinySuite's own pointer, the macOS-style
+# arrow from the product demo videos (tinysuite-site demos/shared/browser.mjs),
+# with the same outline and shadow. Its tip is the point. On the action that
+# pressed there it dips to 88% around the tip, as it does in the videos; the
+# brand has no ripples or rings on clicks. It is a pseudo-element on the root,
+# added by Playwright for the capture only (screenshot(style=)), so the page's
+# own DOM and scripts never see it.
+_CURSOR_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'>"
+    "<path d='M5.5 3.2v19.1c0 .5.6.8 1 .4l4.3-4.1 2.8 6.4c.3.6 1 .9 1.6.6l1.6-.7c.6-.3.9-1 .6-1.6"
+    "l-2.8-6.3h5.9c.5 0 .8-.6.4-1L6.5 2.8c-.4-.4-1-.1-1 .4z' fill='black' stroke='white' "
+    "stroke-width='1.7' stroke-linejoin='round'/></svg>"
+)
+# Drawn at 1.5x the videos' 30px: the same pointer, but these pictures are
+# usually shown shrunk in a chat, where 30px all but disappears.
+_CURSOR_SCALE = 1.5
+_CURSOR_SIZE = 30 * _CURSOR_SCALE
+# Where the tip sits in the drawing.
+_CURSOR_TIP = (5.0 * _CURSOR_SCALE, 3.0 * _CURSOR_SCALE)
+_PRESS_SCALE = 0.88
+
+
+def _svg_url(svg: str) -> str:
+    return "url(\"data:image/svg+xml," + svg.replace("<", "%3C").replace(">", "%3E").replace("#", "%23") + "\")"
+
+
+def cursor_style(x: float, y: float, *, pressed: bool) -> str:
+    """The capture-only stylesheet that draws the cursor with its tip at (x, y) in CSS pixels."""
+    scale = _PRESS_SCALE if pressed else 1.0
+    size = _CURSOR_SIZE * scale
+    left = x - _CURSOR_TIP[0] * scale
+    top = y - _CURSOR_TIP[1] * scale
+    return (
+        ":root::after { content: '' !important; display: block !important; position: fixed !important; "
+        f"left: {left:.1f}px !important; top: {top:.1f}px !important; right: auto !important; bottom: auto !important; "
+        f"width: {size:.1f}px !important; height: {size:.1f}px !important; margin: 0 !important; padding: 0 !important; "
+        "border: 0 !important; z-index: 2147483647 !important; pointer-events: none !important; "
+        "transform: none !important; opacity: 1 !important; "
+        f"background: {_svg_url(_CURSOR_SVG)} 0 0 / 100% 100% no-repeat !important; "
+        "filter: drop-shadow(0 4.5px 7.5px rgba(0, 0, 0, .28)) !important; }"
+    )
 
 # The tool surface TinySearch exposes. Deliberately excludes anything that
 # evaluates arbitrary code in the page, and anything with a real-world side
@@ -286,6 +344,15 @@ class BrowserSession:
         self._lock = asyncio.Lock()
         self._last_used = time.monotonic()
         self._idle_task: asyncio.Task[None] | None = None
+        # The pointer, for screenshots only: where the last click or type
+        # landed (viewport CSS pixels), and whether the current action pressed
+        # there. `aiming` is set per call while browser_screenshots is on.
+        self.aiming = False
+        self._cursor: tuple[float, float] | None = None
+        self._pressed = False
+        # True once a navigate that got a 403, 429 or 503 moved this session
+        # to the fallback browser; it stays there until closed.
+        self.on_fallback = False
 
     @property
     def holds_slot(self) -> bool:
@@ -314,7 +381,11 @@ class BrowserSession:
         if idle_task is not None and idle_task is not asyncio.current_task():
             idle_task.cancel()
         async with self._lock:
-            await self._runtime.persist_storage_state(self._context)
+            # The fallback browser's cookies are its own: never saved to the
+            # caller's session file.
+            if not self.on_fallback:
+                await self._runtime.persist_storage_state(self._context)
+            self.on_fallback = False
             if self._context is not None:
                 try:
                     await self._context.close()
@@ -357,6 +428,52 @@ class BrowserSession:
 
     def idle_seconds(self) -> float:
         return time.monotonic() - self._last_used
+
+    async def screenshot(self) -> Screenshot | None:
+        """A small JPEG of what the page shows now, or None if it cannot be had.
+
+        For the person watching, not the model: the caller marks it so. A
+        failed picture never fails the action it follows. The cursor stays
+        where the last click or type left it, as a real pointer would.
+        """
+        pressed, self._pressed = self._pressed, False
+        if self._page is None or self._page.is_closed():
+            return None
+        viewport = self._page.viewport_size or {}
+        width, height = viewport.get("width"), viewport.get("height")
+        cursor = self._cursor
+        if cursor and width and height and not (0 <= cursor[0] <= width and 0 <= cursor[1] <= height):
+            cursor = None
+        try:
+            data = await self._page.screenshot(
+                type="jpeg", quality=SCREENSHOT_QUALITY, scale="css", timeout=SCREENSHOT_TIMEOUT_MS,
+                style=cursor_style(*cursor, pressed=pressed) if cursor else None,
+            )
+        except Exception:
+            return None
+        return Screenshot(
+            data,
+            width=width,
+            height=height,
+            cursor={"x": round(cursor[0]), "y": round(cursor[1]), "pressed": pressed} if cursor else None,
+        )
+
+    async def _aim(self, locator: Any) -> None:
+        """Note where an action on `locator` lands, for the cursor in the next picture.
+
+        Only while screenshots are on. Scrolls the element into view first, as
+        the click itself would, so the point is on screen. Never fails the action.
+        """
+        if not self.aiming:
+            return
+        try:
+            await locator.scroll_into_view_if_needed(timeout=AIM_TIMEOUT_MS)
+            box = await locator.bounding_box(timeout=AIM_TIMEOUT_MS)
+        except Exception:
+            return
+        if box:
+            self._cursor = (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            self._pressed = True
 
     # --- snapshot helpers -------------------------------------------------
 
@@ -413,11 +530,42 @@ class BrowserSession:
         find: str | None = None,
     ) -> str:
         page = await self.page()
-        # A 403/503 the browser sees is not remembered: challenge pages answer
-        # with one before a real browser is let through, so it is not yet a
-        # refusal. Only scrape_urls adds to the shared memory.
-        await page.goto(url, wait_until="domcontentloaded")
+        # A 403/503 the browser sees is not remembered: a page can answer
+        # with one and still load afterwards. Only scrape_urls adds to the
+        # shared memory.
+        response = await page.goto(url, wait_until="domcontentloaded")
+        if refused(response) and not self.on_fallback and self._runtime.has_fallback:
+            fallback_page = await self._move_to_fallback()
+            if fallback_page is not None:
+                page = fallback_page
+                response = await page.goto(url, wait_until="domcontentloaded")
+        if self.on_fallback:
+            await settle_refused(page, response)
+        # A new page: nothing has been pointed at on it yet.
+        self._cursor = None
         return await self._observation(depth, find)
+
+    async def _move_to_fallback(self) -> Any | None:
+        """Carry this session over to the fallback browser; None if it cannot be reached.
+
+        The local cookies go along, so sign-ins carry over. The local browser's
+        tabs close, and every later action runs in the fallback browser.
+        """
+        try:
+            context = await self._runtime.new_context(apply_action_timeout=True, fallback=True)
+        except FallbackBrowserError:
+            return None
+        with suppress(Exception):
+            cookies = await self._context.cookies()
+            if cookies:
+                await context.add_cookies(cookies)
+        await self._runtime.persist_storage_state(self._context)
+        with suppress(Exception):
+            await self._context.close()
+        self._context = context
+        self._page = await context.new_page()
+        self.on_fallback = True
+        return self._page
 
     async def look(
         self,
@@ -439,7 +587,9 @@ class BrowserSession:
         find: str | None = None,
     ) -> str:
         page = await self.page()
-        await page.locator(f"aria-ref={_validate_ref(target)}").click()
+        locator = page.locator(f"aria-ref={_validate_ref(target)}")
+        await self._aim(locator)
+        await locator.click()
         return await self._observation(depth, find)
 
     async def type(
@@ -452,6 +602,7 @@ class BrowserSession:
     ) -> str:
         page = await self.page()
         locator = page.locator(f"aria-ref={_validate_ref(target)}")
+        await self._aim(locator)
         await locator.fill(text)
         if submit:
             await locator.press("Enter")
@@ -598,12 +749,53 @@ async def call_tool(
     **arguments: Any,
 ) -> str:
     """Run one browser tool and return its capped text response."""
+    view = await call_tool_view(name, config, owner=owner, principal=principal, **arguments)
+    return view.text
+
+
+@dataclass(frozen=True)
+class Screenshot:
+    """A JPEG of the viewport, its size in CSS pixels, and where the cursor is drawn on it.
+
+    `cursor` is {"x", "y", "pressed"} in the same pixels, or None when nothing
+    on this page has been pointed at; `pressed` is true on the action that
+    clicked or typed there.
+    """
+
+    data: bytes
+    width: int | None = None
+    height: int | None = None
+    cursor: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class BrowserView:
+    """What one browser call returns: the text for the model, and a picture for the person."""
+
+    text: str
+    screenshot: Screenshot | None = None
+
+
+async def call_tool_view(
+    name: str,
+    config: Mapping[str, Any],
+    *,
+    owner: object | None = None,
+    principal: str | None = None,
+    **arguments: Any,
+) -> BrowserView:
+    """Run one browser tool; with browser_screenshots on, also picture the page."""
     if name not in TOOL_NAMES:
         raise BrowserToolError(f"unknown browser tool {name!r}")
     # Checked before a session is taken, so a refused host never starts a
     # browser. Only navigate is gated: the other actions work on a page that
-    # is already open, and a browser is no way around a site's refusal.
-    if name == "navigate" and _refused_host_ttl(config) > 0:
+    # is already open. With a fallback browser configured nothing is gated:
+    # the fallback browser may load a host that is in the memory.
+    if (
+        name == "navigate"
+        and _refused_host_ttl(config) > 0
+        and not str(config.get("browser_fallback_url") or "").strip()
+    ):
         url = str(arguments.get("url") or "")
         refusal = SHARED_REFUSED_HOSTS.refusal_for(url)
         if refusal is not None:
@@ -626,13 +818,19 @@ async def call_tool(
             "tabs": session.tabs,
             "close": session.close_browser,
         }[name]
+        shot: Screenshot | None = None
+        session.aiming = bool(config.get("browser_screenshots"))
         try:
             result = await method(**arguments)
+            # Not after close: there is no page left, and asking for one would start a browser.
+            if name != "close" and config.get("browser_screenshots"):
+                shot = await session.screenshot()
         except BrowserToolError:
             raise
         except Exception as exc:
             raise BrowserToolError(f"{name} failed: {exc}") from exc
         finally:
+            telemetry.set_attributes({"tinysearch.browser.fallback": session.on_fallback})
             session.schedule_idle_shutdown()
             # Nothing is open (a failed start, close() on a fresh session):
             # the slot goes back now rather than waiting for an idle timer
@@ -641,4 +839,4 @@ async def call_tool(
                 _live.discard(session)
         telemetry.complete()
 
-    return cap(result, int(config.get("browser_response_char_budget") or 0))
+    return BrowserView(cap(result, int(config.get("browser_response_char_budget") or 0)), shot)

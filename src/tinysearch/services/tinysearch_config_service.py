@@ -54,12 +54,14 @@ def load_tinysearch_config(path: str | Path | None = None) -> dict[str, Any]:
     # they are settable by environment or config file but never over HTTP.
     for env_name, key in (
         ("TINYSEARCH_BROWSER_CDP_URL", "browser_cdp_url"),
+        ("TINYSEARCH_BROWSER_FALLBACK_URL", "browser_fallback_url"),
         ("TINYSEARCH_BROWSER_BACKEND", "browser_backend"),
         ("TINYSEARCH_BROWSER_STORAGE_STATE_PATH", "browser_storage_state_path"),
         ("TINYSEARCH_BROWSER_PROXY_SERVER", "browser_proxy_server"),
         ("TINYSEARCH_BROWSER_PROXY_USERNAME", "browser_proxy_username"),
         ("TINYSEARCH_BROWSER_PROXY_PASSWORD", "browser_proxy_password"),
         ("TINYSEARCH_BROWSER_PROXY_BYPASS", "browser_proxy_bypass"),
+        ("TINYSEARCH_BROWSER_SCREENSHOTS", "browser_screenshots"),
         ("TINYSEARCH_SCRAPE_FALLBACK_FETCHER_URL", "scrape_fallback_fetcher_url"),
     ):
         value = os.environ.get(env_name, "").strip()

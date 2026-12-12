@@ -68,9 +68,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "ddgs_backend": "auto",
     "browser_backend": "playwright",
     "browser_cdp_url": "",
+    "browser_fallback_url": "",
     "browser_storage_state_path": "",
     "browser_snapshot_depth": 0,
     "browser_response_char_budget": 20000,
+    "browser_screenshots": False,
     "browser_idle_shutdown_seconds": 300.0,
     "browser_action_timeout_seconds": 10.0,
     "browser_max_sessions": 4,
@@ -196,6 +198,7 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
         "ddgs_backend",
         "browser_backend",
         "browser_cdp_url",
+        "browser_fallback_url",
         "browser_storage_state_path",
         "browser_proxy_server",
         "browser_proxy_username",
@@ -226,6 +229,19 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
                 "tinysearch config browser_cdp_url must include a hostname"
             )
     config["browser_cdp_url"] = browser_cdp_url
+
+    browser_fallback_url = config["browser_fallback_url"].strip()
+    if browser_fallback_url:
+        parsed_fallback_url = urlsplit(browser_fallback_url)
+        if parsed_fallback_url.scheme.lower() not in {"ws", "wss"}:
+            raise ValueError(
+                "tinysearch config browser_fallback_url must use ws or wss"
+            )
+        if not parsed_fallback_url.hostname:
+            raise ValueError(
+                "tinysearch config browser_fallback_url must include a hostname"
+            )
+    config["browser_fallback_url"] = browser_fallback_url
 
     fallback_fetcher_url = config["scrape_fallback_fetcher_url"].strip()
     if fallback_fetcher_url:
@@ -314,6 +330,7 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
         config.get("search_backend_fallback", True)
     )
     config["scrape_http_first"] = _flag(config.get("scrape_http_first"), "scrape_http_first")
+    config["browser_screenshots"] = _flag(config.get("browser_screenshots"), "browser_screenshots")
     return config
 
 

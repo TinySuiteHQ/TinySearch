@@ -1,8 +1,8 @@
 """A host that refused automated access is not asked again for a short time.
 
 MCP tool calls are stateless, so the memory is per host with a time limit,
-not per conversation. It only ever *skips* a fetch: nothing here retries,
-changes how a request looks, or otherwise tries to get past the refusal.
+not per conversation. It only ever *skips* a fetch: nothing here retries
+or changes how a request looks.
 """
 
 from __future__ import annotations
@@ -257,8 +257,8 @@ class ScrapeUrlsToolRefusalMemoryTests(unittest.IsolatedAsyncioTestCase):
 
 class BrowserNavigateRefusalMemoryTests(unittest.IsolatedAsyncioTestCase):
     """browser_navigate checks the scrape memory, so a host scrape_urls saw
-    refuse is not opened in a browser either. It never adds to it: a challenge
-    page answers 403/503 before a real browser is let through."""
+    refuse is not opened in a browser either. It never adds to it: a page can
+    answer 403/503 and still load afterwards."""
 
     def setUp(self) -> None:
         SHARED_REFUSED_HOSTS.clear()
@@ -324,9 +324,8 @@ class BrowserNavigateRefusalMemoryTests(unittest.IsolatedAsyncioTestCase):
         return session
 
     async def test_a_status_seen_by_the_browser_is_never_remembered(self) -> None:
-        # A challenge page ("Just a moment...") answers 403/503 and may still let
-        # the browser through, so neither it nor anything else the browser sees
-        # makes the next scrape_urls or browser_navigate call skip the host.
+        # A page can answer 403/503 and still load afterwards, so nothing the
+        # browser sees makes the next scrape_urls or browser_navigate call skip the host.
         for status in (200, 403, 404, 429, 503, None):
             with self.subTest(status=status):
                 session = self._session(status)
