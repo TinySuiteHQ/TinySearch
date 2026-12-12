@@ -369,6 +369,12 @@ class BrowserSession:
             if self.started:
                 return
             ensure_supported()
+            # As scrape_urls does: after a Playwright upgrade the first browser
+            # call would otherwise find no Chromium of the new revision.
+            if not str(self._config.get("browser_cdp_url") or "").strip():
+                from tinysearch.services.browser_bundle_service import ensure_chromium_sync
+
+                await asyncio.to_thread(ensure_chromium_sync)
             self._context = await self._runtime.new_context(
                 apply_action_timeout=True
             )
