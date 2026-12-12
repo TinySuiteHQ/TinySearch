@@ -62,6 +62,7 @@ def load_tinysearch_config(path: str | Path | None = None) -> dict[str, Any]:
         ("TINYSEARCH_BROWSER_PROXY_PASSWORD", "browser_proxy_password"),
         ("TINYSEARCH_BROWSER_PROXY_BYPASS", "browser_proxy_bypass"),
         ("TINYSEARCH_BROWSER_SCREENSHOTS", "browser_screenshots"),
+        ("TINYSEARCH_SITE_ICONS", "site_icons"),
         ("TINYSEARCH_SCRAPE_FALLBACK_FETCHER_URL", "scrape_fallback_fetcher_url"),
     ):
         value = os.environ.get(env_name, "").strip()

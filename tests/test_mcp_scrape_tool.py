@@ -54,9 +54,9 @@ class ScrapeUrlsToolTests(unittest.IsolatedAsyncioTestCase):
         ), patch(
             "tinysearch.servers.mcp_server._crawler_session", crawler_session
         ):
-            result = await _fn(scrape_urls_tool)(
+            result = (await _fn(scrape_urls_tool)(
                 [{"url": "https://one.example"}, {"url": "https://two.example", "query": "pricing"}]
-            )
+            )).content[0].text
         self.assertTrue(result.startswith("<url_grounded_answers "))
         self.assertNotIn('"operation"', result)
         self.assertEqual(batch_mock.await_args.args[0][0], {"url": "https://one.example"})
@@ -69,10 +69,12 @@ class ScrapeUrlsToolTests(unittest.IsolatedAsyncioTestCase):
     async def test_mcp_batch_wire_text_is_well_formed_xml(self) -> None:
         batch = {"operation": "scrape_batch", "results": [{"status": "ok", "result": _result()}]}
         with patch("tinysearch.core.scrape_urls", AsyncMock(return_value=batch)):
-            content, structured = await mcp._tool_manager.call_tool(
+            result = await mcp._tool_manager.call_tool(
                 "scrape_urls", {"items": [{"url": "https://example.com/x", "query": "q"}]},
                 convert_result=True,
             )
+        # A CallToolResult is sent as it is: the same content and structuredContent as before.
+        content, structured = result.content, result.structuredContent
 
         self.assertEqual(len(content), 1)
         self.assertIsInstance(content[0], types.TextContent)

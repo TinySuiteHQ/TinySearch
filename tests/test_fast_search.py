@@ -67,7 +67,7 @@ class FastSearchTests(unittest.IsolatedAsyncioTestCase):
         with patch(
             "tinysearch.servers.mcp_server.core.search", new=AsyncMock(return_value=_payload())
         ) as search, patch("tinysearch.servers.mcp_server.load_tinysearch_config", return_value=config):
-            answer = await _fn(search_tool)([{"query": "q"}])
+            answer = (await _fn(search_tool)([{"query": "q"}])).content[0].text
         root = ElementTree.fromstring(answer)
         self.assertEqual(root.find("./item/query").text.strip(), "python async")
         self.assertNotIn("backend_attempts", answer)
@@ -78,9 +78,11 @@ class FastSearchTests(unittest.IsolatedAsyncioTestCase):
         with patch(
             "tinysearch.servers.mcp_server.core.search", new=AsyncMock(return_value=_payload())
         ):
-            content, structured = await mcp._tool_manager.call_tool(
+            result = await mcp._tool_manager.call_tool(
             "search", {"items": [{"query": "q"}]}, convert_result=True
             )
+        # A CallToolResult is sent as it is: the same content and structuredContent as before.
+        content, structured = result.content, result.structuredContent
 
         self.assertEqual(len(content), 1)
         self.assertIsInstance(content[0], types.TextContent)
@@ -103,7 +105,7 @@ class FastSearchTests(unittest.IsolatedAsyncioTestCase):
         ) as search, patch(
             "tinysearch.servers.mcp_server.load_tinysearch_config", return_value={}
         ):
-            answer = await _fn(search_tool)(query="buses today")
+            answer = (await _fn(search_tool)(query="buses today")).content[0].text
         ElementTree.fromstring(answer)
         # The old single-query shape is forwarded as items=None + query=...; core
         # normalizes it into a one-item batch.

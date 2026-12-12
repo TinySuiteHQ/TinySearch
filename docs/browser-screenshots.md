@@ -70,3 +70,5 @@ for a client that wants to draw or animate its own pointer between pictures:
 `x` and `y` are CSS pixels from the top left of the picture. `cursor` is
 `null` when no pointer is drawn. `pressed` is true on the call that clicked
 or typed there.
+
+See also [site icons](site-icons.md): the icons of the sites a result links to.
