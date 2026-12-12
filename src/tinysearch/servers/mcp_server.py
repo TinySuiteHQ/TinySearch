@@ -4,6 +4,7 @@ import asyncio
 import base64
 import faulthandler
 import os
+import re
 import sys
 import time
 from contextlib import asynccontextmanager
@@ -349,7 +350,7 @@ async def search_tool(
         list[str] | None,
         Field(description="Deprecated; positive domains for the single-query compatibility form."),
     ] = None,
-) -> str:
+) -> Annotated[CallToolResult, str]:
     started = time.monotonic()
     config = load_tinysearch_config()
     if items is None and query is not None:
@@ -365,7 +366,8 @@ async def search_tool(
         f"search returning items={result['stats']['search_item_count']} "
         f"attempts={result['stats']['backend_attempt_count']} elapsed={time.monotonic() - started:.2f}s"
     )
-    return shown
+    hits = [hit.get("url") or "" for item in result["items"] for hit in (item.get("results") or [])]
+    return await _text_result(shown, hits, config)
 
 
 @mcp.tool(
@@ -378,11 +380,15 @@ async def scrape_urls_tool(
         list[dict[str, str | None]],
         Field(description=_scrape_items_description(_DEFAULT_SCRAPE_MAX_ITEMS)),
     ],
-) -> str:
+) -> Annotated[CallToolResult, str]:
     started = time.monotonic()
     config = load_tinysearch_config()
     max_tokens = config["scrape_max_tokens"]
     _log(f"scrape_urls called items={len(items)} max_tokens={max_tokens}")
+    from tinysearch.services.site_icon_service import prefetch_site_icons
+
+    # Alongside the scrape, so they are ready when the pages are; never waited for.
+    prefetch_site_icons([str((item or {}).get("url") or "") for item in items], config)
     result = await core.scrape_urls(
         items,
         max_tokens=max_tokens,
@@ -393,7 +399,26 @@ async def scrape_urls_tool(
 
     shown = format_url_grounded_answers(results=result["results"])
     _record("scrape", result, started, shown)
-    return shown
+    return await _text_result(shown, _scraped_urls(result["results"]), config)
+
+
+def _scraped_urls(results: list[dict[str, Any]]) -> list[str]:
+    """Where each page that was read ended up."""
+    urls = []
+    for item in results:
+        sources = (item.get("result") or {}).get("sources") or []
+        if item.get("status") != "error" and sources and isinstance(sources[0], dict):
+            urls.append(str(sources[0].get("url") or item.get("url") or ""))
+    return urls
+
+
+async def _text_result(text: str, urls: list[str], config: dict[str, Any]) -> CallToolResult:
+    """The text for the model; with site_icons on, the sites' icons in _meta for the person."""
+    from tinysearch.services.site_icon_service import site_icons_meta
+
+    meta = site_icons_meta(urls, config)
+    # structuredContent keeps the {"result": text} shape these tools always had.
+    return CallToolResult(content=[TextContent(type="text", text=text)], structuredContent={"result": text}, _meta=meta)
 
 
 def _client_connection() -> object | None:
@@ -435,12 +460,17 @@ async def _browser(name: str, **arguments: Any) -> CallToolResult:
     _log(f"browser_{name} called")
     started = time.monotonic()
     principal = current_principal()
+    config = load_tinysearch_config()
     error_code = None
     shown = None
     try:
+        if name == "navigate":
+            from tinysearch.services.site_icon_service import prefetch_site_icons
+
+            prefetch_site_icons([str(arguments.get("url") or "")], config)
         # Each caller gets their own browser, and their own saved cookies.
         view = await call_tool_view(
-            name, load_tinysearch_config(), owner=_client_connection(), principal=principal, **arguments
+            name, config, owner=_client_connection(), principal=principal, **arguments
         )
         shown = view.text
         content: list[TextContent | ImageContent] = [TextContent(type="text", text=view.text)]
@@ -457,8 +487,12 @@ async def _browser(name: str, **arguments: Any) -> CallToolResult:
                     _meta={"tinysearch/screenshot": {"width": shot.width, "height": shot.height, "cursor": shot.cursor}},
                 )
             )
+        from tinysearch.services.site_icon_service import site_icons_meta
+
+        page_url = re.search(r"^- Page URL: (\S+)", view.text, re.M)
+        meta = site_icons_meta([page_url.group(1)] if page_url else [], config)
         # structuredContent keeps the {"result": text} shape these tools always had.
-        return CallToolResult(content=content, structuredContent={"result": view.text})
+        return CallToolResult(content=content, structuredContent={"result": view.text}, _meta=meta)
     except Exception as exc:
         error_code = type(exc).__name__
         raise
