@@ -1,10 +1,10 @@
 # Fallback browser
 
-TinySearch reads pages and runs the browser tools in its own Chromium. Some
-pages answer it with an error status. You can give TinySearch a second browser
-for those pages: a browser you run elsewhere, which TinySearch connects to over
-Playwright's own protocol. `scrape_urls` and the browser tools both use it, in
-the same way.
+TinySearch reads pages and runs the browser tools in its main browser: its
+own Chromium, or the browser at `browser_url`. You can give it a second
+browser, run elsewhere, for pages the main browser can't read: step 3 of
+[how TinySearch reads a page](fetching.md). `scrape_urls` and the browser
+tools both use it.
 
 It is off unless you configure it. What runs behind the address (which
 browser, where, through which network) is your choice.
@@ -15,27 +15,31 @@ browser, where, through which network) is your choice.
 { "browser_fallback_url": "ws://fallback-browser:3000/some-path" }
 ```
 
-or `TINYSEARCH_BROWSER_FALLBACK_URL`. The address must use `ws://` or `wss://`
-and name a host. Like `browser_cdp_url`, it can be set in the config file or
-the environment, but never over the HTTP API, and `GET /config` shows it as
-`***`.
-
-The remote side is a browser served by Playwright's browser server, for
-example `playwright launch-server --browser firefox --config server.json`, with
+or `TINYSEARCH_BROWSER_FALLBACK_URL`. A plain `ws://` or `wss://` address is a
+browser served by Playwright's browser server, for example
+`playwright launch-server --browser firefox --config server.json`, with
 `port`, `host` and `wsPath` in `server.json`. Firefox and Chromium both work.
+A `cdp+http://` or `cdp+ws://` address is a Chromium-based browser over the
+Chrome DevTools Protocol. [Browser addresses](fetching.md#browser-addresses)
+lists every form.
 
-**The browser server must run the same Playwright version as TinySearch.**
-Playwright refuses a connection between different versions. `tinysearch doctor`
-connects to the fallback browser, and when the versions differ its error names
-the version to run.
+Like `browser_url`, it can be set in the config file or the environment, but
+never over the HTTP API, and `GET /config` shows it as `***`.
+
+**A Playwright browser server must run the same Playwright version as
+TinySearch.** Playwright accepts a connection only between equal versions.
+`tinysearch doctor` connects to the fallback browser, and when the versions
+differ its message names the version to run.
 
 Keep the endpoint private: whoever can reach it can drive the browser.
 
 ## When it is used
 
-TinySearch turns to the fallback browser when its own browser's page load
-answers **HTTP 403, 429 or 503**. Other statuses, including 404 and 410, never
-use it.
+TinySearch turns to the fallback browser when the main browser's page load
+answers **HTTP 403, 429 or 503**. For `scrape_urls`, a page with fewer than
+`scrape_fallback_min_words` visible words goes there too; the browser tools
+move on status only. 404 and 410 never use it. The rule is the same for every
+step: [when a page needs the next step](fetching.md#when-a-page-needs-the-next-step).
 
 A page can answer with one of those statuses and load another document by
 itself a moment later. In the fallback browser, TinySearch waits up to 15
@@ -45,12 +49,10 @@ shows.
 ### scrape_urls
 
 The page is loaded again in a new, empty context in the fallback browser, read
-the same way as a local load, and the context is closed. The order is:
-
-1. a plain HTTP fetch, when `scrape_http_first` is on
-2. TinySearch's own browser
-3. the fallback browser
-4. the [fallback fetcher](fallback-fetcher.md), when one is configured
+the same way as a local load, and the context is closed. After a status, the
+fallback browser's page is used; after a short page, it is used when it reads
+as a full page. If the page still needs the next step, the
+[fallback fetcher](fallback-fetcher.md) is asked, when one is configured.
 
 A page the fallback browser reads is not added to the refused-host memory.
 
@@ -83,7 +85,7 @@ were configured. Scraping goes on to the fallback fetcher or reports the
 page's status, and the browser tools stay on the local page. A connection
 that drops is made again on next use.
 
-## With browser_cdp_url
+## With browser_url
 
-`browser_cdp_url` replaces TinySearch's own browser. The fallback browser is
+`browser_url` replaces TinySearch's own browser. The fallback browser is
 separate and works the same on top of either one.

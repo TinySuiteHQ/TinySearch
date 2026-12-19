@@ -98,30 +98,64 @@ class PublicConfigTests(unittest.TestCase):
         self.assertEqual(config["embedding_backend"], "onnx")
         self.assertEqual(config["embedding_model"], "quality")
 
-    def test_browser_cdp_url_is_normalized_and_validated(self) -> None:
-        config = TinySearchConfig(browser_cdp_url="  http://browser:9222  ")
-        self.assertEqual(config.browser_cdp_url, "http://browser:9222")
+    def test_browser_url_is_normalized_and_validated(self) -> None:
+        config = TinySearchConfig(browser_url="  http://browser:9222  ")
+        self.assertEqual(config.browser_url, "http://browser:9222")
+        config = TinySearchConfig(browser_url="playwright+ws://browser:3000/x")
+        self.assertEqual(config.browser_url, "playwright+ws://browser:3000/x")
 
-        for invalid_url in ("browser:9222", "ftp://browser:9222", "ws:///devtools"):
-            with self.subTest(invalid_url=invalid_url), self.assertRaisesRegex(
-                ValueError, "browser_cdp_url"
-            ):
-                TinySearchConfig(browser_cdp_url=invalid_url)
-
-    def test_server_loader_applies_browser_cdp_environment_override(self) -> None:
-        with patch.dict(
-            os.environ,
-            {
-                "TINYSEARCH_CONFIG_PATH": "/does/not/exist.json",
-                "TINYSEARCH_BROWSER_CDP_URL": "ws://browser:9222/devtools/browser/id",
-            },
-            clear=True,
+        for invalid_url in (
+            "browser:9222",
+            "ftp://browser:9222",
+            "ws:///devtools",
+            "playwright+http://browser:3000",
+            "other+ws://browser:3000",
         ):
-            config = load_tinysearch_config()
-        self.assertEqual(
-            config["browser_cdp_url"],
-            "ws://browser:9222/devtools/browser/id",
-        )
+            with self.subTest(invalid_url=invalid_url), self.assertRaisesRegex(
+                ValueError, "browser_url"
+            ):
+                TinySearchConfig(browser_url=invalid_url)
+
+    def test_browser_cdp_url_is_the_earlier_name_of_browser_url(self) -> None:
+        config = TinySearchConfig(browser_cdp_url=" http://browser:9222 ")
+        self.assertEqual(config.browser_url, "http://browser:9222")
+        # Still readable under the earlier name, and never stored twice.
+        self.assertEqual(config.browser_cdp_url, "http://browser:9222")
+        self.assertNotIn("browser_cdp_url", config.to_dict())
+        # browser_url wins when both are set.
+        both = TinySearchConfig(browser_url="http://new:9222", browser_cdp_url="http://old:9222")
+        self.assertEqual(both.browser_url, "http://new:9222")
+        # Clearing browser_url later does not bring the earlier name back.
+        self.assertEqual(config.with_overrides({"browser_url": ""}).browser_url, "")
+
+    def test_server_loader_applies_browser_url_environment_overrides(self) -> None:
+        for env, expected in (
+            ({"TINYSEARCH_BROWSER_CDP_URL": "ws://browser:9222/devtools/browser/id"},
+             "ws://browser:9222/devtools/browser/id"),
+            ({"TINYSEARCH_BROWSER_URL": "playwright+ws://browser:3000/x"},
+             "playwright+ws://browser:3000/x"),
+            ({"TINYSEARCH_BROWSER_CDP_URL": "http://old:9222",
+              "TINYSEARCH_BROWSER_URL": "http://new:9222"}, "http://new:9222"),
+        ):
+            with self.subTest(env=env), patch.dict(
+                os.environ,
+                {"TINYSEARCH_CONFIG_PATH": "/does/not/exist.json", **env},
+                clear=True,
+            ):
+                self.assertEqual(load_tinysearch_config()["browser_url"], expected)
+
+    def test_scrape_http_first_is_on_by_default(self) -> None:
+        self.assertTrue(TinySearchConfig().scrape_http_first)
+        self.assertFalse(TinySearchConfig(scrape_http_first=False).scrape_http_first)
+
+    def test_scrape_http_first_environment_override(self) -> None:
+        for value, expected in (("off", False), ("false", False), ("on", True), ("1", True)):
+            with self.subTest(value=value), patch.dict(
+                os.environ,
+                {"TINYSEARCH_CONFIG_PATH": "/does/not/exist.json", "TINYSEARCH_SCRAPE_HTTP_FIRST": value},
+                clear=True,
+            ):
+                self.assertIs(load_tinysearch_config()["scrape_http_first"], expected)
 
 
 class PublicResultTests(unittest.TestCase):

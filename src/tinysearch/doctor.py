@@ -6,12 +6,18 @@ elsewhere on the same machine, so stdout must stay clean.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
 
+from tinysearch.services.browser_endpoint import (
+    BrowserEndpoint,
+    connect_sync,
+    fallback_browser_endpoint,
+    main_browser_endpoint,
+)
 from tinysearch.services.embedding_service import (
     normalize_embedding_backend,
     resolve_local_embedding_model_spec,
@@ -49,62 +55,41 @@ def _check_chromium() -> tuple[bool, str]:
     return False, f"Chromium headless shell not found at {shell} (run `tinysearch setup`)"
 
 
-def _display_cdp_endpoint(cdp_url: str) -> str:
-    parsed = urlsplit(cdp_url)
-    host = parsed.hostname or "unknown-host"
-    try:
-        port = f":{parsed.port}" if parsed.port is not None else ""
-    except ValueError:
-        port = ""
-    return f"{parsed.scheme}://{host}{port}"
-
-
-def _check_cdp_browser(cdp_url: str) -> tuple[bool, str]:
-    endpoint = _display_cdp_endpoint(cdp_url)
+def _check_browser_endpoint(label: str, endpoint: BrowserEndpoint) -> tuple[bool, str]:
+    """Connect to a browser at ``browser_url`` or ``browser_fallback_url`` and report it."""
+    where = f"{label} at {endpoint.display()} ({endpoint.protocol})"
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
         return False, "playwright is not installed"
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.connect_over_cdp(cdp_url, timeout=5_000)
-            try:
-                connected = browser.is_connected()
-            finally:
-                browser.close()
-    except Exception as exc:
-        return False, (
-            f"could not connect to external CDP browser at {endpoint} "
-            f"({type(exc).__name__})"
-        )
-    if connected:
-        return True, f"connected to external CDP browser at {endpoint}"
-    return False, f"external CDP browser disconnected at {endpoint}"
-
-
-def _check_fallback_browser(url: str) -> tuple[bool, str]:
-    from tinysearch.services.browser_runtime_service import fallback_endpoint
-
-    endpoint = fallback_endpoint(url)
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        return False, "playwright is not installed"
-    try:
-        with sync_playwright() as playwright:
-            browser = playwright.firefox.connect(url, timeout=15_000)
+            browser = connect_sync(playwright, endpoint, timeout_ms=15_000)
             try:
                 version = browser.version
             finally:
                 browser.close()
     except Exception as exc:
         hint = ""
-        if "version" in str(exc).lower():
+        if endpoint.protocol == "playwright" and "version" in str(exc).lower():
             from importlib.metadata import version as package_version
 
             hint = f"; it must run Playwright {package_version('playwright')}, the version TinySearch uses"
-        return False, f"could not connect to fallback browser at {endpoint} ({type(exc).__name__}){hint}"
-    return True, f"connected to fallback browser at {endpoint} (browser {version})"
+        return False, f"could not connect to {where} ({type(exc).__name__}){hint}"
+    return True, f"connected to {where}, browser {version}"
+
+
+def _old_browser_url_name(config_path: Path) -> str | None:
+    """Where browser_url is set under its earlier name browser_cdp_url, if it is."""
+    if os.environ.get("TINYSEARCH_BROWSER_CDP_URL", "").strip():
+        return "TINYSEARCH_BROWSER_CDP_URL"
+    try:
+        raw = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(raw, dict) and str(raw.get("browser_cdp_url") or "").strip():
+        return f"browser_cdp_url in {config_path}"
+    return None
 
 
 def _check_model(config: dict[str, Any]) -> tuple[bool, str]:
@@ -137,17 +122,18 @@ def run() -> int:
         f"({'found' if config_path.exists() else 'not found, using built-in defaults'})"
     )
 
-    browser_cdp_url = str(config.get("browser_cdp_url") or "").strip()
-    browser_check = (
-        ("external browser", *_check_cdp_browser(browser_cdp_url))
-        if browser_cdp_url
-        else ("chromium", *_check_chromium())
-    )
+    old_name = _old_browser_url_name(config_path)
+    if old_name:
+        _log(f"note: {old_name} is the earlier name of browser_url; it still works")
+    main_browser = main_browser_endpoint(config)
+    fallback_browser = fallback_browser_endpoint(config)
     checks = [
-        browser_check,
+        ("browser", *_check_browser_endpoint("browser", main_browser))
+        if main_browser is not None
+        else ("chromium", *_check_chromium()),
         *(
-            [("fallback browser", *_check_fallback_browser(browser_fallback_url))]
-            if (browser_fallback_url := str(config.get("browser_fallback_url") or "").strip())
+            [("fallback browser", *_check_browser_endpoint("fallback browser", fallback_browser))]
+            if fallback_browser is not None
             else []
         ),
         ("model", *_check_model(config)),

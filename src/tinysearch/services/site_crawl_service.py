@@ -249,7 +249,7 @@ def _has_saved_session(url: str, storage_state: Path | None) -> bool:
 
 def _browser_read_less(result: Mapping[str, Any], plain_page: Mapping[str, Any]) -> str:
     """Why the browser's page is worse than the readable plain page, or ''."""
-    from tinysearch.services.fallback_fetcher_service import visible_word_count
+    from tinysearch.services.fetch_escalation import visible_word_count
 
     status = (result.get("metadata") or {}).get("status")
     if isinstance(status, int) and status >= 400:
@@ -307,7 +307,7 @@ class DirectPlaywrightCrawler:
 
         The plain tier is skipped when it is off (``scrape_http_first``), when
         TinySearch reads pages through the operator's own browser
-        (``browser_cdp_url``), when the browser holds a saved session for the
+        (``browser_url``), when the browser holds a saved session for the
         page's site (sessions live in the browser), or when this domain needed
         the browser recently. Its HTML is read with the same
         extractor as a full load (``render_html``: JavaScript off, stylesheets
@@ -349,7 +349,7 @@ class DirectPlaywrightCrawler:
     def _plain_tier_skip_reason(self, url: str) -> str | None:
         if not self._config.get("scrape_http_first"):
             return ""  # off: not an escalation, so no reason is recorded
-        if str(self._config.get("browser_cdp_url") or "").strip():
+        if str(self._config.get("browser_url") or "").strip():
             return "own_browser"
         if _has_saved_session(url, self._runtime.storage_state_path()):
             return "signed_in"
@@ -365,7 +365,7 @@ class DirectPlaywrightCrawler:
         The third value is the plain page when it was readable but escalated
         because it may be incomplete, for use if the browser load reads less.
         """
-        from tinysearch.services.fallback_fetcher_service import page_needs_fallback, visible_word_count
+        from tinysearch.services.fetch_escalation import page_needs_next_step, visible_word_count
         from tinysearch.services.http_fetch_service import (
             DOCUMENT_CONTENT_TYPES,
             DocumentResponse,
@@ -413,7 +413,7 @@ class DirectPlaywrightCrawler:
             },
         }
         min_words = max(int(self._config.get("scrape_fallback_min_words") or 0), _PLAIN_TIER_MIN_WORDS)
-        if page_needs_fallback(page, min_words=min_words):
+        if page_needs_next_step(page, min_words=min_words):
             return None, "too_little_text", None
         # A short page whose HTML is largely script is usually an app that
         # builds its content in the browser, with only menus and a footer in
@@ -435,17 +435,29 @@ class DirectPlaywrightCrawler:
     async def arun(self, *, url: str, config: Any = None) -> dict[str, Any]:
         """Load the page in the browser and read it.
 
-        When the local load answers 403, 429 or 503 and a fallback browser
-        is configured, the page is loaded there instead. If that fails,
-        the local answer stands, for the caller's own fallbacks to handle.
+        When a fallback browser is configured and the load needs the next
+        step (see fetch_escalation: a 403, 429 or 503, or fewer than
+        ``scrape_fallback_min_words`` words), the page is loaded there too.
+        After a status, the fallback browser's page is used; after a short
+        page, it is used when it reads as a full page. Otherwise, or if the
+        fallback browser can't be reached, the first load stands, for the
+        caller's own next steps to handle.
         """
         del config
+        from tinysearch.services.fetch_escalation import page_needs_next_step
+
         result = await self._load(url, fallback=False)
-        if result["metadata"].get("status") in REFUSED_STATUSES and self._runtime.has_fallback:
-            try:
-                return await self._load(url, fallback=True)
-            except FallbackBrowserError:
-                pass
+        min_words = int(self._config.get("scrape_fallback_min_words") or 0)
+        if not self._runtime.has_fallback or not page_needs_next_step(result, min_words=min_words):
+            return result
+        try:
+            fallback_result = await self._load(url, fallback=True)
+        except FallbackBrowserError:
+            return result
+        if result["metadata"].get("status") in REFUSED_STATUSES:
+            return fallback_result
+        if not page_needs_next_step(fallback_result, min_words=min_words):
+            return fallback_result
         return result
 
     async def _load(self, url: str, *, fallback: bool) -> dict[str, Any]:

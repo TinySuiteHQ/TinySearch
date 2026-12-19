@@ -156,6 +156,11 @@ class PageNeedsFallbackTests(unittest.TestCase):
             page = {"markdown_raw": "Some text", "metadata": {"status": status}}
             self.assertFalse(page_needs_fallback(page), status)
 
+    def test_not_found_and_gone_are_final_however_short(self) -> None:
+        for status in (404, 410):
+            page = {"markdown_raw": "", "metadata": {"status": status}}
+            self.assertFalse(page_needs_fallback(page, min_words=30), status)
+
     def test_min_words_triggers_on_short_pages_only(self) -> None:
         short = {"markdown_raw": "one two three four", "metadata": {"status": 200}}
         enough = {"markdown_raw": "one two three four five", "metadata": {"status": 200}}

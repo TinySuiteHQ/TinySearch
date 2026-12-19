@@ -52,14 +52,14 @@ class PlaywrightRuntimeTests(unittest.IsolatedAsyncioTestCase):
         async_api = ModuleType("playwright.async_api")
         async_api.async_playwright = lambda: manager
 
-        runtime = PlaywrightRuntime({"browser_cdp_url": "http://browser:9222"})
+        runtime = PlaywrightRuntime({"browser_url": "http://browser:9222"})
         with patch.dict(
             sys.modules,
             {"playwright": playwright_pkg, "playwright.async_api": async_api},
         ):
             await runtime.start()
 
-        chromium.connect_over_cdp.assert_awaited_once_with("http://browser:9222")
+        chromium.connect_over_cdp.assert_awaited_once_with("http://browser:9222", timeout=30_000)
         chromium.launch.assert_not_awaited()
         await runtime.close()
         browser.close.assert_not_awaited()

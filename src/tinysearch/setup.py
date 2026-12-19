@@ -19,8 +19,8 @@ def _log(message: str) -> None:
 
 def run(with_system_deps: bool = False) -> int:
     config = load_tinysearch_config()
-    if str(config.get("browser_cdp_url") or "").strip():
-        _log("browser_cdp_url is configured; skipping bundled Chromium install")
+    if str(config.get("browser_url") or "").strip():
+        _log("browser_url is configured; skipping bundled Chromium install")
     else:
         install_chromium(with_system_deps)
 

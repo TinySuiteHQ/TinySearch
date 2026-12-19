@@ -26,27 +26,27 @@ class FastApiCurrentDatetimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["date_utc"], "2026-06-28")
         self.assertEqual(payload["time_utc"], "08:10:00")
 
-    async def test_config_endpoint_redacts_external_cdp_url(self) -> None:
+    async def test_config_endpoint_redacts_external_browser_url(self) -> None:
         with patch(
             "tinysearch.servers.fastapi_server.load_tinysearch_config",
             return_value={
-                "browser_cdp_url": "wss://example.test/cdp?token=secret",
+                "browser_url": "wss://example.test/cdp?token=secret",
                 "search_backend": "ddgs",
             },
         ):
             payload = await get_config_endpoint()
 
-        self.assertEqual(payload["browser_cdp_url"], "***")
+        self.assertEqual(payload["browser_url"], "***")
         self.assertEqual(payload["search_backend"], "ddgs")
 
     async def test_config_endpoint_keeps_empty_cdp_default_visible(self) -> None:
         with patch(
             "tinysearch.servers.fastapi_server.load_tinysearch_config",
-            return_value={"browser_cdp_url": ""},
+            return_value={"browser_url": ""},
         ):
             payload = await get_config_endpoint()
 
-        self.assertEqual(payload["browser_cdp_url"], "")
+        self.assertEqual(payload["browser_url"], "")
 
     async def test_config_update_rejects_operator_managed_cdp_url(self) -> None:
         with patch.dict(

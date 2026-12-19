@@ -44,9 +44,8 @@ from tinysearch.services.http_fetch_service import DocumentResponse
 from tinysearch.services.fallback_fetcher_service import (
     FallbackFetchFn,
     fetch_page_via_fallback,
-    page_needs_fallback,
-    page_status,
 )
+from tinysearch.services.fetch_escalation import page_needs_next_step, page_status
 from tinysearch.services.site_crawl_service import (
     extract_document_text,
     fetch_html_for_query,
@@ -226,7 +225,7 @@ async def _fallback_page_or_none(
         except Exception as exc:  # noqa: BLE001 - a failed fallback is an outcome, not a crash
             fallback_telemetry.fail(exc)
             return None
-        if page_needs_fallback(page, min_words=int(resolved["scrape_fallback_min_words"])):
+        if page_needs_next_step(page, min_words=int(resolved["scrape_fallback_min_words"])):
             fallback_telemetry.complete(outcome="unreadable")
             return None
         fallback_telemetry.complete()
@@ -335,7 +334,7 @@ async def run_scrape_pipeline(
             is_document = True
             markdown = await read_document(safe_url)
     if not is_document and page is not None:
-        if page_needs_fallback(page, min_words=int(resolved["scrape_fallback_min_words"])):
+        if page_needs_next_step(page, min_words=int(resolved["scrape_fallback_min_words"])):
             fallback_page = await _fallback_page_or_none(
                 safe_url, resolved=resolved, fallback_fn=fallback_fn, crawler=crawler
             )

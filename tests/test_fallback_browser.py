@@ -27,8 +27,12 @@ class ConfigTests(unittest.TestCase):
         for url in ("ws://fallback:3000/x", "wss://browser.example/x"):
             self.assertEqual(normalize_config({"browser_fallback_url": f" {url} "})["browser_fallback_url"], url)
 
+    def test_accepts_a_cdp_endpoint_by_prefix(self) -> None:
+        for url in ("cdp+http://chrome:9222", "cdp+wss://chrome.example/devtools/browser/x"):
+            self.assertEqual(normalize_config({"browser_fallback_url": url})["browser_fallback_url"], url)
+
     def test_rejects_other_schemes_and_missing_hosts(self) -> None:
-        for url in ("http://fallback:3000", "fallback:3000", "ws:///path"):
+        for url in ("http://fallback:3000", "fallback:3000", "ws:///path", "playwright+http://fallback:3000"):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 normalize_config({"browser_fallback_url": url})
 
@@ -47,7 +51,8 @@ class ConfigTests(unittest.TestCase):
 def _runtime_with_fallback(remote: MagicMock, config: dict | None = None) -> tuple[PlaywrightRuntime, MagicMock]:
     runtime = PlaywrightRuntime({"browser_fallback_url": FALLBACK, **(config or {})})
     driver = MagicMock()
-    driver.firefox.connect = AsyncMock(return_value=remote)
+    driver.chromium.connect = AsyncMock(return_value=remote)
+    driver.chromium.connect_over_cdp = AsyncMock(return_value=remote)
     driver.stop = AsyncMock()
     runtime._playwright = driver
     runtime._browser = MagicMock(new_context=AsyncMock(), close=AsyncMock())
@@ -66,7 +71,8 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         await runtime.new_context(fallback=True)
         await runtime.new_context(fallback=True)
 
-        driver.firefox.connect.assert_awaited_once_with(FALLBACK, timeout=15_000)
+        driver.chromium.connect.assert_awaited_once_with(FALLBACK, timeout=15_000)
+        driver.chromium.connect_over_cdp.assert_not_awaited()
         # No saved session and no proxy: those belong to the local browser.
         self.assertEqual(remote.new_context.await_args.kwargs, {"locale": "en-US"})
         runtime._browser.new_context.assert_not_awaited()
@@ -79,11 +85,18 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         runtime, driver = _runtime_with_fallback(remote)
         await runtime.new_context(fallback=True)
         await runtime.new_context(fallback=True)
-        self.assertEqual(driver.firefox.connect.await_count, 2)
+        self.assertEqual(driver.chromium.connect.await_count, 2)
+
+    async def test_a_cdp_fallback_connects_over_cdp(self) -> None:
+        remote = MagicMock(is_connected=MagicMock(return_value=True), new_context=AsyncMock())
+        runtime, driver = _runtime_with_fallback(remote, {"browser_fallback_url": "cdp+http://chrome:9222"})
+        await runtime.new_context(fallback=True)
+        driver.chromium.connect_over_cdp.assert_awaited_once_with("http://chrome:9222", timeout=15_000)
+        driver.chromium.connect.assert_not_awaited()
 
     async def test_an_unreachable_fallback_names_only_host_and_port(self) -> None:
         runtime, driver = _runtime_with_fallback(MagicMock())
-        driver.firefox.connect = AsyncMock(side_effect=RuntimeError("Playwright version mismatch: 1.61 vs 1.64"))
+        driver.chromium.connect = AsyncMock(side_effect=RuntimeError("Playwright version mismatch: 1.61 vs 1.64"))
         with self.assertRaises(FallbackBrowserError) as raised:
             await runtime.new_context(fallback=True)
         message = str(raised.exception)
@@ -167,6 +180,7 @@ def _context_for(status: int, text: str) -> MagicMock:
     page.goto = AsyncMock(return_value=_response(status))
     page.content = AsyncMock(return_value=f"<p>{text}</p>")
     page.title = AsyncMock(return_value=text)
+    page.text = text
     page.wait_for_load_state = AsyncMock()
     context = MagicMock(route=AsyncMock(), close=AsyncMock())
     context.new_page = AsyncMock(return_value=page)
@@ -174,8 +188,10 @@ def _context_for(status: int, text: str) -> MagicMock:
 
 
 class ScrapeTests(unittest.IsolatedAsyncioTestCase):
-    async def _arun(self, contexts: dict[bool, MagicMock], *, has_fallback: bool = True) -> tuple[dict, MagicMock]:
-        crawler = DirectPlaywrightCrawler({"scrape_settle_seconds": 0})
+    async def _arun(
+        self, contexts: dict[bool, MagicMock], *, has_fallback: bool = True, min_words: int = 0
+    ) -> tuple[dict, MagicMock]:
+        crawler = DirectPlaywrightCrawler({"scrape_settle_seconds": 0, "scrape_fallback_min_words": min_words})
         crawler._runtime = MagicMock(has_fallback=has_fallback)
 
         async def new_context(*, fallback: bool = False, **_: object) -> MagicMock:
@@ -186,7 +202,7 @@ class ScrapeTests(unittest.IsolatedAsyncioTestCase):
         crawler._runtime.new_context = AsyncMock(side_effect=new_context)
         with patch(
             "tinysearch.services.site_crawl_service._accessibility_text",
-            new=AsyncMock(side_effect=lambda page: f"text of {page.url}"),
+            new=AsyncMock(side_effect=lambda page: page.text),
         ):
             result = await crawler.arun(url="https://site.example/")
         return result, crawler._runtime.new_context
@@ -212,6 +228,26 @@ class ScrapeTests(unittest.IsolatedAsyncioTestCase):
     async def test_an_unreachable_fallback_leaves_the_local_answer(self) -> None:
         result, _ = await self._arun({False: _context_for(403, "error page"), True: FallbackBrowserError("down")})
         self.assertEqual(result["metadata"]["status"], 403)
+
+    async def test_a_short_page_is_read_in_the_fallback_browser(self) -> None:
+        full = "the whole article " * 20
+        result, new_context = await self._arun(
+            {False: _context_for(200, "one moment"), True: _context_for(200, full)}, min_words=30
+        )
+        self.assertEqual(result["markdown_raw"], full)
+        self.assertEqual(new_context.await_count, 2)
+
+    async def test_a_short_page_stays_when_the_fallback_reads_no_more(self) -> None:
+        result, new_context = await self._arun(
+            {False: _context_for(200, "one moment"), True: _context_for(200, "still short")}, min_words=30
+        )
+        self.assertEqual(result["markdown_raw"], "one moment")
+        self.assertEqual(new_context.await_count, 2)
+
+    async def test_a_short_not_found_page_is_final(self) -> None:
+        result, new_context = await self._arun({False: _context_for(404, "missing"), True: None}, min_words=30)
+        self.assertEqual(result["metadata"]["status"], 404)
+        new_context.assert_awaited_once()
 
     async def test_without_a_fallback_nothing_changes(self) -> None:
         result, new_context = await self._arun({False: _context_for(403, "error page"), True: None}, has_fallback=False)
@@ -275,6 +311,14 @@ class BrowserToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(session.on_fallback)
         remote.new_page.assert_not_awaited()
 
+    async def test_a_short_page_never_moves_a_session(self) -> None:
+        # The browser tools move on status only; a short page is the agent's to read.
+        session, _, remote = self._session(200)
+        session._config["scrape_fallback_min_words"] = 1_000
+        self.assertEqual(await session.navigate("https://site.example/"), "page: local")
+        self.assertFalse(session.on_fallback)
+        remote.new_page.assert_not_awaited()
+
     async def test_an_unreachable_fallback_keeps_the_local_page(self) -> None:
         session, local, _ = self._session(403, fallback_error=FallbackBrowserError("down"))
         self.assertEqual(await session.navigate("https://site.example/"), "page: local")
@@ -327,7 +371,7 @@ class SessionStartTests(unittest.IsolatedAsyncioTestCase):
         session._runtime.new_context.assert_awaited_once()
 
     async def test_with_an_external_browser_nothing_is_installed(self) -> None:
-        session = self._session(browser_cdp_url="http://browser:9222")
+        session = self._session(browser_url="http://browser:9222")
         with patch("tinysearch.services.browser_bundle_service.ensure_chromium_sync") as ensure:
             await session.start()
         ensure.assert_not_called()
