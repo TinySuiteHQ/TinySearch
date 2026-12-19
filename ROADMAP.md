@@ -14,7 +14,7 @@ The roadmap is intentionally ordered around capability rather than tool count. N
 
 - **Keep the primitive set small.** Add capabilities when they unlock a distinct part of web investigation, not just because a larger web platform exposes them.
 - **Let the model drive the loop.** Search, read, interact, reason, and repeat should remain composable rather than hidden behind one monolithic research call.
-- **Browser interaction is a retrieval primitive.** Clicking, scrolling, waiting, or typing is useful when it helps an agent reach information that cannot otherwise be retrieved. TinySearch does not need to become a general-purpose browser automation framework.
+- **Browser interaction is a retrieval primitive.** Clicking, typing, or waiting is useful when it helps an agent reach information that cannot otherwise be retrieved. TinySearch does not need to become a general-purpose browser automation framework.
 - **Prefer existing infrastructure over reimplementing it.** Compose proven search, crawling, browser, and model components such as SearXNG, DDGS, Playwright, and external CDP browsers rather than replacing them.
 - **Token efficiency supports usability; it does not define it.** Filtering, ranking, and bounded outputs should reduce unnecessary context without preventing the agent from asking for more evidence or changing course.
 - **No internal research loop.** TinySearch never runs its own model-driven research loop or delegates investigation to an internal LLM. The calling model always decides what to search, read, and do next; TinySearch supplies the primitives and the evidence.
@@ -36,7 +36,7 @@ Each primitive is in place:
 
 - **Search** through SearXNG or DDGS, with site icons on every result.
 - **Scrape** with local hybrid reranking and a bounded evidence budget, reading each page the cheapest way that works: a plain HTTP fetch first, a full Chromium load when the page needs it, and an operator's fallback browser or fetcher after that.
-- **Browser** interaction with click, type, scroll and wait, where the resulting page flows back through the same extraction and relevance pipeline as a scrape.
+- **Browser** interaction for pages that need it first: open a page, look, click, type, wait for text and switch tabs, with a compact accessibility view of the page that a `find` pattern narrows to what was asked for. See [docs/browser-tools.md](docs/browser-tools.md).
 - **Current time** for grounding time-sensitive questions.
 
 TinySearch is now in a maintenance phase. Work from here keeps this loop reliable, measured and easy to run, rather than adding primitives.
