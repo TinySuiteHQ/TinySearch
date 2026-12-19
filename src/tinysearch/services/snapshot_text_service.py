@@ -66,6 +66,22 @@ _ENTRY_RE = re.compile(
 )
 _LEVEL_RE = re.compile(r"\[level=(\d+)\]")
 _CELL_ROLES = frozenset({"cell", "gridcell", "columnheader", "rowheader"})
+# Roles that sit inside a line of text rather than starting one. A paragraph or
+# list item whose children are all of these reads as one line, the way the page
+# shows it, instead of breaking at every link. `generic` is left out: it is as
+# often a block as a span.
+_INLINE_ROLES = frozenset({
+    "text", "link", "strong", "emphasis", "code", "mark", "superscript",
+    "subscript", "deletion", "insertion", "time", "/url",
+})
+# No space before these, so "see [link]." reads as "see link." not "see link .".
+# Blocks that hold one run of text, so their inline children join into a line.
+_TEXT_BLOCK_ROLES = frozenset({
+    "paragraph", "listitem", "heading", "caption", "term", "definition",
+    "blockquote", "label", "legend", *_CELL_ROLES,
+})
+_NO_SPACE_BEFORE = tuple(".,;:!?)]}%\u2019\u201d")
+_NO_SPACE_AFTER = tuple("([{/\u2018\u201c")
 
 
 class SnapshotFormatError(ValueError):
@@ -210,12 +226,29 @@ def _children_repeat_name(node: _Node) -> bool:
     return all(_collapse(text) in name for child in node.children for text in _all_strings(child))
 
 
+def _join(parts: list[str]) -> str:
+    """Join pieces of one line of text, without a space before closing punctuation."""
+    line = ""
+    for part in parts:
+        part = _collapse(part)
+        if not part:
+            continue
+        if line and not part.startswith(_NO_SPACE_BEFORE) and not line.endswith(_NO_SPACE_AFTER):
+            line += " "
+        line += part
+    return line
+
+
+def _is_inline(node: _Node) -> bool:
+    return node.role in _INLINE_ROLES and all(_is_inline(child) for child in node.children)
+
+
 def _inline_text(node: _Node) -> str:
     """All text of a subtree on one line, with repeated names left out."""
     parts = _own_strings(node)
     if not _children_repeat_name(node):
         parts.extend(text for child in node.children if (text := _inline_text(child)))
-    return " ".join(_collapse(part) for part in parts)
+    return _join(parts)
 
 
 def _render(node: _Node, lines: list[str]) -> None:
@@ -229,6 +262,17 @@ def _render(node: _Node, lines: list[str]) -> None:
         lines.append(row)
         return
     children = [] if _children_repeat_name(node) else node.children
+    if node.role in _TEXT_BLOCK_ROLES and len(children) > 1 and all(_is_inline(child) for child in children):
+        # A run of text and links: one line, as the page shows it.
+        line = _join([*strings, *(_inline_text(child) for child in children)])
+        if line:
+            if node.role == "heading":
+                level = _LEVEL_RE.search(node.attrs)
+                line = "#" * int(level.group(1) if level else 2) + " " + line
+            elif node.role == "listitem":
+                line = "- " + line
+            lines.append(line)
+        return
     if strings:
         line = " ".join(strings)
         if node.role == "heading":

@@ -394,6 +394,53 @@ def _record_bounds(lines: list[str], index: int, max_lines: int = 30) -> tuple[i
         root, indent = parent, parent_indent
 
 
+_UNNAMED_HEADING_RE = re.compile(r"^(?P<indent>\s*)- heading(?P<attrs>(?: \[[^\]]*\])*):\s*$")
+# The text a snapshot line carries: a quoted name (`link "Task groups"`), or a
+# value after the colon (`text: Task groups`). Link targets (`/url:`) are not text.
+_LINE_NAME_RE = re.compile(r'^\s*- [a-z][\w-]* "((?:[^"\\]|\\.)*)"')
+_LINE_VALUE_RE = re.compile(r"^\s*- (?!/)[^:]*?: (.+)$")
+_HEADING_NAME_MAX_CHARS = 120
+
+
+def _line_text(line: str) -> str:
+    if match := _LINE_NAME_RE.match(line):
+        return match.group(1).replace('\\"', '"')
+    if match := _LINE_VALUE_RE.match(line):
+        value = match.group(1).strip()
+        if len(value) > 1 and value[0] == value[-1] == '"':
+            value = value[1:-1].replace('\\"', '"')
+        return value
+    return ""
+
+
+def name_headings(snapshot: str) -> str:
+    """Give each heading with no name of its own the text inside it.
+
+    Some sites build a heading around a link or a span, and the snapshot then
+    shows `- heading [level=2]:` with the words one level down. Naming the
+    heading line after them lets `find` locate a section by its heading text,
+    as it does on every other site. The heading's children are kept.
+    """
+    lines = snapshot.splitlines()
+    for index, line in enumerate(lines):
+        match = _UNNAMED_HEADING_RE.match(line)
+        if match is None:
+            continue
+        indent = len(match["indent"])
+        words: list[str] = []
+        for child in lines[index + 1:]:
+            if len(child) - len(child.lstrip(" ")) <= indent:
+                break
+            text = _line_text(child)
+            if text and (not words or words[-1] != text):
+                words.append(text)
+        name = " ".join(" ".join(words).split())[:_HEADING_NAME_MAX_CHARS]
+        if name:
+            quoted = name.replace("\\", "\\\\").replace('"', '\\"')
+            lines[index] = f'{match["indent"]}- heading "{quoted}"{match["attrs"]}:'
+    return "\n".join(lines)
+
+
 def filter_snapshot(snapshot: str, find: str | None) -> str | None:
     """Reduce a snapshot to the nodes matching `find`, with surrounding context.
 
@@ -643,7 +690,7 @@ class BrowserSession:
         """
         # Snapshot first: it waits for a page an action opened, so the header
         # describes that page rather than the one it replaced.
-        snapshot = await self._snapshot(depth)
+        snapshot = name_headings(await self._snapshot(depth))
         header = await self._page_header()
         matches = filter_snapshot(snapshot, find)
         if matches is not None:

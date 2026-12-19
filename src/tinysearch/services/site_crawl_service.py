@@ -634,6 +634,12 @@ def _extract_pdf_text(data: bytes) -> str:
         tmp.seek(0)
         reader = PdfReader(tmp)
         pages: list[str] = []
+        try:
+            title = str((reader.metadata.title if reader.metadata else None) or "").strip()
+        except Exception:
+            title = ""
+        if title:
+            pages.append(f"# {title}")
         for idx, page in enumerate(reader.pages, start=1):
             text = (page.extract_text() or "").strip()
             if text:
@@ -647,6 +653,9 @@ def _extract_docx_text(data: bytes) -> str:
         tmp.seek(0)
         document = Document(tmp)
         parts: list[str] = []
+        title = str(document.core_properties.title or "").strip()
+        if title:
+            parts.append(f"# {title}")
         for paragraph in document.paragraphs:
             text = paragraph.text.strip()
             if text:
@@ -657,6 +666,30 @@ def _extract_docx_text(data: bytes) -> str:
                 if cells:
                     parts.append(" | ".join(cells))
         return "\n\n".join(parts).strip()
+
+
+_DOCUMENT_TITLE_MAX_CHARS = 160
+
+
+def document_title(text: str) -> str:
+    """A document's title: its own, set as a leading ``# `` line, or its first line of text.
+
+    A first line that wraps onto the next carries on while the next line starts
+    in lowercase, so "Measuring short-form factuality in" / "large language
+    models" reads as one title and the author line after it does not join.
+    """
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    for index, line in enumerate(lines):
+        if not line or line.startswith("## Page "):
+            continue
+        if line.startswith("# "):
+            return line[2:].strip()[:_DOCUMENT_TITLE_MAX_CHARS]
+        for following in lines[index + 1:]:
+            if not following[:1].islower() or len(line) >= _DOCUMENT_TITLE_MAX_CHARS:
+                break
+            line = f"{line} {following}"
+        return line[:_DOCUMENT_TITLE_MAX_CHARS]
+    return ""
 
 
 def document_type(url: str, content_type: str, data: bytes) -> str | None:

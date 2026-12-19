@@ -242,3 +242,41 @@ class YamlEscapeTests(unittest.TestCase):
     def test_unknown_escape_returns_snapshot_unchanged(self) -> None:
         snapshot = '- text: "bad \\q escape"'
         self.assertEqual(clean_snapshot(snapshot), snapshot)
+
+
+class InlineRunTests(unittest.TestCase):
+    def test_a_list_item_with_links_reads_as_one_line(self) -> None:
+        snapshot = (
+            "- listitem:\n"
+            "  - text: The\n"
+            '  - link "Google Chrome":\n'
+            "    - /url: /wiki/Chrome\n"
+            "  - text: web browser used a Bloom filter to identify malicious\n"
+            '  - link "URLs":\n'
+            "    - /url: /wiki/URL\n"
+            "  - text: .\n"
+        )
+        self.assertEqual(
+            clean_snapshot(snapshot),
+            "- The Google Chrome web browser used a Bloom filter to identify malicious URLs.",
+        )
+
+    def test_a_paragraph_with_emphasis_and_code_reads_as_one_line(self) -> None:
+        snapshot = (
+            "- paragraph:\n"
+            "  - text: Use\n"
+            "  - code: asyncio.TaskGroup\n"
+            "  - text: (added in\n"
+            "  - emphasis: 3.11\n"
+            "  - text: )\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Use asyncio.TaskGroup (added in 3.11)")
+
+    def test_blocks_inside_a_list_item_keep_their_own_lines(self) -> None:
+        snapshot = (
+            "- listitem:\n"
+            "  - paragraph: First block\n"
+            "  - paragraph: Second block\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "- First block\nSecond block")
+

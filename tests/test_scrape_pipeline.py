@@ -790,7 +790,8 @@ class ScrapeUrlDocumentPathTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIn("<url_grounded_answer", _answer(result))
         self.assertEqual(result.url, "https://example.com/file.pdf")
-        self.assertEqual(result.title, "")
+        # A document without a title of its own is titled by its first line.
+        self.assertEqual(result.title, "Python asyncio guide explains async tasks.")
         self.assertEqual(
             result.metadata,
             {"description": None, "author": None, "published_date": None},
@@ -1081,7 +1082,8 @@ class ErrorPageAndDocumentTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(seen, ["https://example.com/paper/123"])
         self.assertIn("Attention", result.chunks[0]["text"])
-        self.assertEqual(result.title, "")
+        self.assertTrue(result.title.startswith("Attention is all you need."))
+        self.assertLessEqual(len(result.title), 160)
 
 
 if __name__ == "__main__":

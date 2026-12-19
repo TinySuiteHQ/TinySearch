@@ -462,6 +462,35 @@ class PointerAcrossPagesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session._cursor, (100.0, 200.0))
 
 
+class HeadingNameTests(unittest.TestCase):
+    def test_a_heading_wrapping_a_link_is_named_after_it(self) -> None:
+        snapshot = (
+            "- heading [level=2] [ref=e326]:\n"
+            '  - link "Task groups" [ref=e327] [cursor=pointer]:\n'
+            '    - /url: "#id6"\n'
+            "- paragraph [ref=e328]: Task groups combine"
+        )
+        named = bt.name_headings(snapshot)
+        self.assertIn('- heading "Task groups" [level=2] [ref=e326]:', named)
+        self.assertIn('  - link "Task groups" [ref=e327]', named)
+        self.assertIn("Found 1 matches", bt.filter_snapshot(named, 'heading "Task groups'))
+
+    def test_named_headings_and_quotes_are_kept(self) -> None:
+        snapshot = (
+            '- heading "Already named" [level=2] [ref=e1]\n'
+            "- heading [level=3] [ref=e2]:\n"
+            '  - text: Say "hi"\n'
+            "  - generic [ref=e3]: now"
+        )
+        named = bt.name_headings(snapshot)
+        self.assertIn('- heading "Already named" [level=2] [ref=e1]', named)
+        self.assertIn('- heading "Say \\"hi\\" now" [level=3] [ref=e2]:', named)
+
+    def test_a_heading_with_no_text_inside_stays_as_it_is(self) -> None:
+        snapshot = "- heading [level=2] [ref=e1]:\n  - img [ref=e2]"
+        self.assertEqual(bt.name_headings(snapshot), snapshot)
+
+
 class ScrollLineTests(unittest.TestCase):
     def test_a_page_that_fits_says_so(self) -> None:
         self.assertEqual(bt.describe_scroll(0, 800, 820), "- Scroll: the whole page is in view")

@@ -158,3 +158,37 @@ class BrowserCrawlerSessionTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DocumentTitleTests(unittest.TestCase):
+    def test_a_title_line_wins(self) -> None:
+        from tinysearch.services.site_crawl_service import document_title
+
+        self.assertEqual(document_title("# Annual report 2026\n\n## Page 1\n\nBody"), "Annual report 2026")
+
+    def test_otherwise_the_first_line_of_text(self) -> None:
+        from tinysearch.services.site_crawl_service import document_title
+
+        self.assertEqual(
+            document_title("## Page 1\n\nAnnual   report\nJane Doe"),
+            "Annual report",
+        )
+
+    def test_a_title_that_wraps_carries_on_while_the_next_line_is_lowercase(self) -> None:
+        from tinysearch.services.site_crawl_service import document_title
+
+        self.assertEqual(
+            document_title("## Page 1\n\nMeasuring short-form factuality in\nlarge language models\nJason Wei"),
+            "Measuring short-form factuality in large language models",
+        )
+
+    def test_an_empty_document_has_no_title(self) -> None:
+        from tinysearch.services.site_crawl_service import document_title
+
+        self.assertEqual(document_title("\n\n## Page 1\n"), "")
+
+    def test_a_long_first_line_is_cut(self) -> None:
+        from tinysearch.services.site_crawl_service import document_title
+
+        self.assertEqual(len(document_title("word " * 100)), 160)
+

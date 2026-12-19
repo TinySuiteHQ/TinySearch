@@ -23,6 +23,9 @@ ref such as `[ref=e22]`:
   - button "Go" [ref=e23]
 ```
 
+A heading that a page builds around a link or a span is named after the text
+inside it, so `find` can locate any section by its heading.
+
 The `Scroll` line says where the view is on the page: at the top, at the
 bottom, or how far down, with about how many screens of page lie above and
 below. After a scroll that loads more content, it counts the new content too.
