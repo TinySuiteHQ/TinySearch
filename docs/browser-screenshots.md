@@ -7,6 +7,9 @@ show it as a live view of the browser; the model never needs it.
 
 It is off by default.
 
+A second setting, `browser_screenshots_for_model`, sends the same picture to
+the model as well (see [For the model](#for-the-model)).
+
 ## Turning it on
 
 Set `"browser_screenshots": true` in the config file, or
@@ -39,9 +42,10 @@ macOS-style arrow as in the product demo videos:
   action itself would, and puts the pointer's tip on the element's centre.
   On that picture the pointer is pressed: it dips slightly, to 88% of its
   size around the tip.
+- On a `hover`, the pointer rests on the element's centre without pressing.
 - On later calls that don't point at anything (`look`, `wait_for`, `tabs`),
   the pointer stays where it was, at full size, as a real mouse would.
-- `browser_navigate` opens a new page, so the pointer is cleared until the
+- `browser_navigate`, `back` and `forward` open a new page, so the pointer is cleared until the
   next click or type.
 - A pointer outside the viewport isn't drawn.
 
@@ -70,5 +74,22 @@ for a client that wants to draw or animate its own pointer between pictures:
 `x` and `y` are CSS pixels from the top left of the picture. `cursor` is
 `null` when no pointer is drawn. `pressed` is true on the call that clicked
 or typed there.
+
+## For the model
+
+The text view covers what a page says and what can be acted on. It leaves out
+what is only visible: images without a text description, charts, canvas
+drawings, layout, and what covers what, such as a banner over the content. A
+vision-capable model can see those in the picture.
+
+Set `"browser_screenshots_for_model": true` in the config file, or
+`TINYSEARCH_BROWSER_SCREENSHOTS_FOR_MODEL=true`. Each browser action then
+returns the picture marked `annotations.audience: ["user", "assistant"]`, for
+the person and the model. It is the same picture, pointer included, so the
+model sees where its last click or type landed.
+
+Every picture costs the model image tokens, on every browser action. Turn it
+on for vision-capable models only; it is off by default. It works on its own:
+`browser_screenshots` does not need to be on as well.
 
 See also [site icons](site-icons.md): the icons of the sites a result links to.

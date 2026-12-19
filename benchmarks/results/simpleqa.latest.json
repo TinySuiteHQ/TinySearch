@@ -1,0 +1,2093 @@
+{
+  "benchmark": "simpleqa-answer-in-evidence",
+  "dataset_sha256": "feee3f7e7db3617e94e8fcf1977b756ec420ef8568f4e0fcbbe0e92e9d5fc032",
+  "generated_at": "2026-12-19T11:24:24Z",
+  "settings": {
+    "sample": 50,
+    "seed": 0,
+    "ids": null,
+    "pages_per_query": 3
+  },
+  "summary": {
+    "questions": 50,
+    "scored": 45,
+    "search_failed": 5,
+    "scrape_failed": 0,
+    "only_dataset_copies": 0,
+    "dataset_copies_skipped": 0,
+    "answer_in_pages": 38,
+    "answer_in_output": 36,
+    "pct_answer_in_pages": 84.44444444444444,
+    "pct_answer_in_output": 80.0,
+    "pct_retention": 94.73684210526315,
+    "page_tokens": 705717,
+    "output_tokens": 231576,
+    "pct_tokens_saved": 67.1857132533296,
+    "avg_search_s": 6.295366384118097,
+    "avg_scrape_s": 3.4630635694872276,
+    "by_answer_type": {
+      "Date": {
+        "questions": 13,
+        "in_pages": 11,
+        "in_output": 11,
+        "pct_in_pages": 84.61538461538461,
+        "pct_in_output": 84.61538461538461
+      },
+      "Number": {
+        "questions": 9,
+        "in_pages": 8,
+        "in_output": 8,
+        "pct_in_pages": 88.88888888888889,
+        "pct_in_output": 88.88888888888889
+      },
+      "Other": {
+        "questions": 9,
+        "in_pages": 5,
+        "in_output": 5,
+        "pct_in_pages": 55.55555555555556,
+        "pct_in_output": 55.55555555555556
+      },
+      "Person": {
+        "questions": 12,
+        "in_pages": 12,
+        "in_output": 10,
+        "pct_in_pages": 100.0,
+        "pct_in_output": 83.33333333333334
+      },
+      "Place": {
+        "questions": 2,
+        "in_pages": 2,
+        "in_output": 2,
+        "pct_in_pages": 100.0,
+        "pct_in_output": 100.0
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": 9,
+      "question": "To whom did Mehbooba Mufti Sayed contest the 2019 Lok Sabha elections and lose?",
+      "answer": "Hasnain Masoodi",
+      "topic": "Politics",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.cnbctv18.com/politics/lok-sabha-2019-election-results-mehbooba-mufti-of-jammu-and-kashmir-pdp-trails-in-anantnag-3429901.htm",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.telegraphindia.com/india/lok-sabha-elections-2019-mehbooba-concedes-defeat-from-anantnag/cid/1691081",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.telegraphindia.com/india/lok-sabha-elections-2019-mehbooba-concedes-defeat-from-anantnag/cid/1691081 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://scroll.in/latest/924492/mehbooba-mufti-concedes-defeat-in-anantnag-says-congress-should-get-an-amit-shah",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 3141,
+      "output_tokens": 5574,
+      "search_s": 2.275802375021158,
+      "scrape_s": 3.7781511670036707
+    },
+    {
+      "id": 115,
+      "question": "The Jensen Interceptor (1950), produced from 1950 to 1957, had a wheelbase measurement of what in millimeters?",
+      "answer": "2,845 mm",
+      "topic": "Other",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Jensen_Interceptor_(1950)",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Jensen_Interceptor",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.carwhere.com/marques/jensen/interceptor",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 7864,
+      "output_tokens": 6279,
+      "search_s": 2.011760374996811,
+      "scrape_s": 1.974515292007709
+    },
+    {
+      "id": 331,
+      "question": "Who was Japan's Prime Minister after Ichirō Hatoyama left office on December 23, 1956?",
+      "answer": "Tanzan Ishibashi",
+      "topic": "Politics",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Tanzan_Ishibashi",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Japan",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://simple.wikipedia.org/wiki/Tanzan_Ishibashi",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 45562,
+      "output_tokens": 7314,
+      "search_s": 8.823386040981859,
+      "scrape_s": 2.798892957973294
+    },
+    {
+      "id": 510,
+      "question": "What was Yoido Full Gospel Church's membership in 1968?",
+      "answer": "8000",
+      "topic": "Other",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Yoido_Full_Gospel_Church",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/David_Yonggi_Cho",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://wrldrels.org/2026/02/10/23864/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 12613,
+      "output_tokens": 5452,
+      "search_s": 1.764079957996728,
+      "scrape_s": 2.4737587500130758
+    },
+    {
+      "id": 515,
+      "question": "Who was the inaugural winner of the Riemann Prize in 2019?",
+      "answer": "Terence Tao",
+      "topic": "Science and technology",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Riemann_Prize",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Terence_Tao",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.rism.it/news/riemann-prize-2019",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 66696,
+      "output_tokens": 5658,
+      "search_s": 8.66250508298981,
+      "scrape_s": 7.1491665829962585
+    },
+    {
+      "id": 604,
+      "question": "For what career did Eddie Marsan leave school at 16?",
+      "answer": "apprentice printer",
+      "topic": "Other",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Eddie_Marsan",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://ffrf.org/publications/day/eddie-marsan/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://ffrf.org/publications/day/eddie-marsan/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://humanists.uk/about/our-people/patrons/eddie-marsan/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://humanists.uk/about/our-people/patrons/eddie-marsan/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 12775,
+      "output_tokens": 2616,
+      "search_s": 1.8569770839822013,
+      "scrape_s": 2.883700542006409
+    },
+    {
+      "id": 659,
+      "question": "Other than being a choreographer for the TV series In Living Color, what other job did Rosie Perez do on the show?",
+      "answer": "segment producer",
+      "topic": "TV shows",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Rosie_Perez",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.puertorico.com/people/rosie-perez",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.tvinsider.com/people/rosie-perez/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.tvinsider.com/people/rosie-perez/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 19177,
+      "output_tokens": 5262,
+      "search_s": 2.389253875007853,
+      "scrape_s": 3.3659282499866094
+    },
+    {
+      "id": 747,
+      "question": "What was the date, month, and year when \"Selective Availability\" was discontinued as a result of the 1996 executive order, allowing civilian users to receive a non-degraded signal globally?",
+      "answer": "2 May 2000",
+      "topic": "Science and technology",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.gps.gov/selective-availability",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://clintonwhitehouse4.archives.gov/WH/New/html/20000501_2.html",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://space.commerce.gov/selective-availability-feature-eliminated-from-gps-iii-satellites/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 4132,
+      "output_tokens": 5906,
+      "search_s": 2.058548917004373,
+      "scrape_s": 3.9512352500169072
+    },
+    {
+      "id": 764,
+      "question": "Who was the recipient of the Leslie Fox Prize for Numerical Analysis in 2017?",
+      "answer": "Nicole Spillane",
+      "topic": "Science and technology",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Leslie_Fox_Prize_for_Numerical_Analysis",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://people.maths.ox.ac.uk/wathen/fox/prize.php",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://people.maths.ox.ac.uk/wathen/fox/winners.php",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 9067,
+      "output_tokens": 8387,
+      "search_s": 8.812305875006132,
+      "scrape_s": 1.5897805409913417
+    },
+    {
+      "id": 776,
+      "question": "For the original Groove Coaster game for iOS, all the original songs were by Hirokazu Koshio (COSIO) and whom?",
+      "answer": "Shohei Tsuchiya",
+      "topic": "Video games",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://vgmdb.net/album/27600",
+          "status": "error",
+          "error": "FetchUnavailableError: https://vgmdb.net/album/27600 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.discogs.com/release/6131302-Zuntata-Groove-Coaster-Original-Soundtrack",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.discogs.com/release/6131302-Zuntata-Groove-Coaster-Original-Soundtrack answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://music.apple.com/us/album/groove-coaster-original-soundtrack/917608020",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": false,
+      "page_tokens": 4197,
+      "output_tokens": 2602,
+      "search_s": 2.0166164999827743,
+      "scrape_s": 2.686693750001723
+    },
+    {
+      "id": 809,
+      "question": "In which month and year did Apple add the ability for users to speak \"Hey Siri\" to enable the assistant without the requirement of physically handling the device?",
+      "answer": "September 2014.",
+      "topic": "Science and technology",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Siri",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.techtarget.com/searchmobilecomputing/definition/Siri",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://machinelearning.apple.com/research/personalized-hey-siri",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 40628,
+      "output_tokens": 7900,
+      "search_s": 8.655573916010326,
+      "scrape_s": 3.6034341249905992
+    },
+    {
+      "id": 824,
+      "question": "What was the name of Project Zero Dawn's Extinction Failsafe Protocol in the video game Horizon Zero Dawn (2017)?",
+      "answer": "HADES",
+      "topic": "Video games",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://horizon.fandom.com/wiki/HADES",
+          "status": "error",
+          "error": "FetchUnavailableError: https://horizon.fandom.com/wiki/HADES answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.reddit.com/r/horizon/comments/60smia/question_about_zero_dawn_spoilers_in_comments/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.reddit.com/r/horizon/comments/bkrf7z/can_someone_explain_the_story_to_me_please/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 132,
+      "output_tokens": 1080,
+      "search_s": 9.34821091699996,
+      "scrape_s": 1.7227367500017863
+    },
+    {
+      "id": 1140,
+      "question": "In what year did Jon Kleinberg become a fellow of the Association for Computing Machinery?",
+      "answer": "2013",
+      "topic": "Science and technology",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Jon_Kleinberg",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.usna.edu/CS/_files/documents/16MichelsonLecture.pdf",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://newtonpedia.com/en/p/jon-kleinberg.html",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 8487,
+      "output_tokens": 7416,
+      "search_s": 9.213720665982692,
+      "scrape_s": 2.6542837919841986
+    },
+    {
+      "id": 1144,
+      "question": "What year was the municipality of Tarso, Antioquia, Colombia, founded?",
+      "answer": "1912",
+      "topic": "Geography",
+      "answer_type": "Date",
+      "status": "search_failed",
+      "error": "RuntimeError: search() returned 0 results for 'What year was the municipality of Tarso, Antioquia, Colombia, founded?' after 3 attempts. This is almost certainly a transient backend rate limit (not a genuine zero-result query) -- do not trust or publish this run's numbers. Wait and re-run.",
+      "pages": [],
+      "pages_scored": 0,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 0,
+      "output_tokens": 0,
+      "search_s": 16.79371858300874,
+      "scrape_s": 0.0
+    },
+    {
+      "id": 1167,
+      "question": "What type of display does the Toshiba BC-1411 use?",
+      "answer": "Nixie tube display",
+      "topic": "Science and technology",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.calcuseum.com/scrapbook/BONUS/10132/1.htm",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.accio.com/plp/toshina-bc-1411-display-specifications",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.oldcalculatormuseum.com/s-toshbc1411.html",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 7833,
+      "output_tokens": 5256,
+      "search_s": 8.907655082992278,
+      "scrape_s": 3.910880500014173
+    },
+    {
+      "id": 1203,
+      "question": "How many times did Bil Keane win Best Syndicated Panel by the National Cartoonists Society's Award?",
+      "answer": "four times",
+      "topic": "Art",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Bil_Keane",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.liquisearch.com/bil_keane/awards",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.archbalt.org/bil-keane-creator-of-family-circus-comic-strip-dies-at-age-89/?print=print",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 11656,
+      "output_tokens": 4782,
+      "search_s": 9.85161770801642,
+      "scrape_s": 3.9603673749952577
+    },
+    {
+      "id": 1565,
+      "question": "What is the name of the man who discovered 37 of the 75 non-prismatic uniform polyhedra in 1878?",
+      "answer": "Albert Badoureau",
+      "topic": "Science and technology",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/List_of_uniform_polyhedra",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://mathworld.wolfram.com/UniformPolyhedron.html",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://mathshistory.st-andrews.ac.uk/Biographies//Badoureau/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 30622,
+      "output_tokens": 7651,
+      "search_s": 1.7105441669991706,
+      "scrape_s": 4.530204667011276
+    },
+    {
+      "id": 1675,
+      "question": "Who kills Daryl Garrs in Happy Valley?",
+      "answer": "Alison Garrs",
+      "topic": "TV shows",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://listofdeaths.fandom.com/wiki/Daryl_Garrs",
+          "status": "error",
+          "error": "FetchUnavailableError: https://listofdeaths.fandom.com/wiki/Daryl_Garrs answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://listofdeaths.fandom.com/wiki/Happy_Valley",
+          "status": "error",
+          "error": "FetchUnavailableError: https://listofdeaths.fandom.com/wiki/Happy_Valley answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.goodto.com/entertainment/why-did-alison-kill-son-happy-valley",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 2407,
+      "output_tokens": 2627,
+      "search_s": 2.195808582997415,
+      "scrape_s": 3.392334416974336
+    },
+    {
+      "id": 1789,
+      "question": "What is the month, day, and year that the United States removed Eritrea from the \"Counterterror Non-Cooperation List\"?",
+      "answer": "May, 28, and 2019",
+      "topic": "Politics",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.state.gov/reports/country-reports-on-terrorism-2019/eritrea/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.state.gov/reports/country-reports-on-terrorism-2019/eritrea/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.voanews.com/a/us-removing-eritrea-from-counterterror-non-cooperation-list/4935716.html",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://apnews.com/general-news-3a8cd4480d92477ca328d8da2c51535a",
+          "status": "error",
+          "error": "FetchUnavailableError: https://apnews.com/general-news-3a8cd4480d92477ca328d8da2c51535a answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 470,
+      "output_tokens": 1042,
+      "search_s": 1.7092282919911668,
+      "scrape_s": 2.959439791011391
+    },
+    {
+      "id": 1816,
+      "question": "What is the month, day, and year Kaitlin Armstrong pleaded not guilty to the murder charge of Moriah Wilson and was arraigned?",
+      "answer": "July 21, 2022",
+      "topic": "Other",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Murder_of_Moriah_Wilson",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.kxan.com/news/local/austin/timeline-ahead-of-kaitlin-armstrongs-trial-a-look-back-at-pro-cyclist-murder-case/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.kxan.com/news/local/austin/timeline-ahead-of-kaitlin-armstrongs-trial-a-look-back-at-pro-cyclist-murder-case/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.kxan.com/news/local/austin/timeline-what-we-know-so-far-about-pro-cyclist-murder-investigation/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.kxan.com/news/local/austin/timeline-what-we-know-so-far-about-pro-cyclist-murder-investigation/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 9803,
+      "output_tokens": 2699,
+      "search_s": 8.748722791002365,
+      "scrape_s": 2.40866079099942
+    },
+    {
+      "id": 1954,
+      "question": "How old was Fatima Sydow, the famous Cape Malay chef, when she passed away?",
+      "answer": "50.",
+      "topic": "Other",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.ecr.co.za/news/entertainment/popular-cookbook-author-fatima-sydow-passes-away-50/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.sanews.gov.za/south-africa/mec-marais-mourns-death-celebrity-cook-fatima-sydow",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://taste.co.za/a-huge-loss-to-sas-food-industry-taste-remembers-fatima-sydow/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 4218,
+      "output_tokens": 7469,
+      "search_s": 15.841513124993071,
+      "scrape_s": 5.95372720900923
+    },
+    {
+      "id": 1998,
+      "question": "What is the surname of the individual who won the Gibson-Fawcett Award in 2012?",
+      "answer": "Fogg",
+      "topic": "Science and technology",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Gibson–Fawcett_Award",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.scribd.com/document/816920275/Rachel-O-Reilly",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.wikiwand.com/en/Gibson–Fawcett_Award",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.wikiwand.com/en/Gibson–Fawcett_Award answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": false,
+      "page_tokens": 10739,
+      "output_tokens": 5273,
+      "search_s": 8.594002165977145,
+      "scrape_s": 4.288021292013582
+    },
+    {
+      "id": 2052,
+      "question": "What's the full name of the first female Finance Minister in Zambia?",
+      "answer": "Edith Zewelani Nawakwi",
+      "topic": "Politics",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Edith_Nawakwi",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.zambiamonitor.com/troubled-nawakwi-first-female-finance-minister-dies-here-are-10-things-to-remember-about-her/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.lusakatimes.com/2025/04/07/fdd-president-hon-edith-zewelani-nawakwi-dies-at-66/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.lusakatimes.com/2025/04/07/fdd-president-hon-edith-zewelani-nawakwi-dies-at-66/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 5859,
+      "output_tokens": 4994,
+      "search_s": 2.1214949999994133,
+      "scrape_s": 3.9831388339807745
+    },
+    {
+      "id": 2121,
+      "question": "How many more votes did Freeman Freeman-Thomas win than George Sandys in the 1906 Bodmin by-election?",
+      "answer": "1,093",
+      "topic": "Politics",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/1906_Bodmin_by-election",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Freeman_Freeman-Thomas,_1st_Marquess_of_Willingdon",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://paperspast.natlib.govt.nz/newspapers/NZH19060727.2.71",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 18076,
+      "output_tokens": 4763,
+      "search_s": 8.929333458014298,
+      "scrape_s": 2.1640060410136357
+    },
+    {
+      "id": 2133,
+      "question": "Comedian Phyllis Diller was crowned with what title by \"Field and Stream\" magazine in 1973?",
+      "answer": "Miss Fun Fishing",
+      "topic": "Other",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Phyllis_Diller",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.si.edu/object/miss-fun-fishing-1973-trophy-awarded-phyllis-diller:nmah_1247690",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.si.edu/object/miss-fun-fishing-1973-trophy-awarded-phyllis-diller:nmah_1247690 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.americanhistory.si.edu/collections/search/object/nmah_1247690",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.americanhistory.si.edu/collections/search/object/nmah_1247690 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 21741,
+      "output_tokens": 2605,
+      "search_s": 2.090549207990989,
+      "scrape_s": 3.117576959019061
+    },
+    {
+      "id": 2308,
+      "question": "In what month and year did Bakshi Ghulam Mohammad announce his retirement from politics?",
+      "answer": "June 1965",
+      "topic": "Politics",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Bakshi_Ghulam_Mohammad",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://kashmirnetwork.com/bgm/life.htm",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://grokipedia.com/page/Bakshi_Ghulam_Mohammad",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 16793,
+      "output_tokens": 7082,
+      "search_s": 8.944790084002307,
+      "scrape_s": 2.421658125007525
+    },
+    {
+      "id": 2484,
+      "question": "Three years after joining Comme des Garçons, Junya Watanabe started designing which CdG line?",
+      "answer": "Tricot line",
+      "topic": "Art",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Junya_Watanabe",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://antidotestyle.com/blogs/anti-mag/junya-watanabe-story-behind-the-style",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.highsnobiety.com/tag/junya-watanabe/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 5721,
+      "output_tokens": 7407,
+      "search_s": 2.3086370000091847,
+      "scrape_s": 3.7591074999945704
+    },
+    {
+      "id": 2540,
+      "question": "On June 24, 2021, which political party did Hong Joon-pyo rejoin?",
+      "answer": "People Power Party.",
+      "topic": "Politics",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Hong_Joon-pyo",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/People_Power_Party",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://en.yna.co.kr/view/AEN20210624007000315",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 92446,
+      "output_tokens": 7741,
+      "search_s": 1.8369292499846779,
+      "scrape_s": 8.939335208997363
+    },
+    {
+      "id": 2590,
+      "question": "In what year did the Computer History Museum have its first exhibit?",
+      "answer": "1975",
+      "topic": "Science and technology",
+      "answer_type": "Date",
+      "status": "search_failed",
+      "error": "RuntimeError: search() returned 0 results for 'In what year did the Computer History Museum have its first exhibit?' after 3 attempts. This is almost certainly a transient backend rate limit (not a genuine zero-result query) -- do not trust or publish this run's numbers. Wait and re-run.",
+      "pages": [],
+      "pages_scored": 0,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 0,
+      "output_tokens": 0,
+      "search_s": 15.45236887500505,
+      "scrape_s": 0.0
+    },
+    {
+      "id": 2621,
+      "question": "On what day, month, and year did Ignaz Alberti, an Austrian illustrator, engraver, and book printer, die?",
+      "answer": "31 August 1794",
+      "topic": "Art",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Ignaz_Alberti",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.geschichtewiki.wien.gv.at/Ignaz_Alberti",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://austria-forum.org/af/AustriaWiki/Ignaz_Alberti",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 4244,
+      "output_tokens": 6620,
+      "search_s": 3.9714311660209205,
+      "scrape_s": 1.7446302909811493
+    },
+    {
+      "id": 2664,
+      "question": "What was the title of the episode of *River Monsters* in which Jeremy Wade caught a Japanese giant salamander by hand?",
+      "answer": "\"Cold Blooded Horror\"",
+      "topic": "TV shows",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/List_of_River_Monsters_episodes",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://river-monsters.fandom.com/wiki/Cold_Blooded_Horror",
+          "status": "error",
+          "error": "FetchUnavailableError: https://river-monsters.fandom.com/wiki/Cold_Blooded_Horror answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://river-monsters.fandom.com/wiki/Giant_Japanese_Salamander",
+          "status": "error",
+          "error": "FetchUnavailableError: https://river-monsters.fandom.com/wiki/Giant_Japanese_Salamander answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 29819,
+      "output_tokens": 2454,
+      "search_s": 8.569479124998907,
+      "scrape_s": 2.9476866250042804
+    },
+    {
+      "id": 2704,
+      "question": "What was the original name of the town of Dolores, Abra, Philippines?",
+      "answer": "Bucao",
+      "topic": "Geography",
+      "answer_type": "Place",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Dolores,_Abra",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://philippines123.com/wiki/Dolores_Abra",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://elgu-dolores-abra-news.e.gov.ph/about",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 14099,
+      "output_tokens": 6731,
+      "search_s": 8.740100374998292,
+      "scrape_s": 3.705464333994314
+    },
+    {
+      "id": 2729,
+      "question": "Who was the first fashion designer to stream a runway show online?",
+      "answer": "Helmut Lang",
+      "topic": "Art",
+      "answer_type": "Person",
+      "status": "search_failed",
+      "error": "RuntimeError: search() returned 0 results for 'Who was the first fashion designer to stream a runway show online?' after 3 attempts. This is almost certainly a transient backend rate limit (not a genuine zero-result query) -- do not trust or publish this run's numbers. Wait and re-run.",
+      "pages": [],
+      "pages_scored": 0,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 0,
+      "output_tokens": 0,
+      "search_s": 15.29539870901499,
+      "scrape_s": 0.0
+    },
+    {
+      "id": 2898,
+      "question": "In what year was the Penny Crane Award for Distinguished Service established?",
+      "answer": "2000",
+      "topic": "Other",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Penny_Crane_Award_for_Distinguished_Service",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://siguccs.org/wp/siguccs-announces-2014-award-recipients/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://siguccs.org/wp/category/awards/page/2/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 2966,
+      "output_tokens": 5058,
+      "search_s": 9.264001292001922,
+      "scrape_s": 3.048877958994126
+    },
+    {
+      "id": 2933,
+      "question": "What was the Sky EPG number of Game Network when it launched in the United Kingdom in May 2001?",
+      "answer": "223.",
+      "topic": "TV shows",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Game_Network",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.proquest.com/docview/197280261",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.wikiwand.com/en/Game_Network",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.wikiwand.com/en/Game_Network answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 3080,
+      "output_tokens": 3794,
+      "search_s": 2.2759345000085887,
+      "scrape_s": 1.9703868329816032
+    },
+    {
+      "id": 3155,
+      "question": "In which city of Pakistan was Muhammad Rafiq Tarar, a Pakistani politician, born?",
+      "answer": "Mandi Bahauddin, Punjab",
+      "topic": "Politics",
+      "answer_type": "Place",
+      "status": "search_failed",
+      "error": "RuntimeError: search() returned 0 results for 'In which city of Pakistan was Muhammad Rafiq Tarar, a Pakistani politician, born?' after 3 attempts. This is almost certainly a transient backend rate limit (not a genuine zero-result query) -- do not trust or publish this run's numbers. Wait and re-run.",
+      "pages": [],
+      "pages_scored": 0,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 0,
+      "output_tokens": 0,
+      "search_s": 14.895656584005337,
+      "scrape_s": 0.0
+    },
+    {
+      "id": 3267,
+      "question": "In which year did the top religious body in Saudi Arabia give the green light for codification of Sharia law?",
+      "answer": "2010",
+      "topic": "Politics",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Legal_system_of_Saudi_Arabia",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.thenationalnews.com/world/mena/saudi-to-codify-sharia-for-clarity-1.518063",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://agsi.org/analysis/vision-2030-has-transformed-saudi-arabias-legal-and-judicial-systems/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 58790,
+      "output_tokens": 7814,
+      "search_s": 1.9440147499844898,
+      "scrape_s": 3.4358666249900125
+    },
+    {
+      "id": 3317,
+      "question": "In which country was the 4th edition of the ASEAN-India Grassroots Innovation Forum (AIGIF) launched?",
+      "answer": "Malaysia",
+      "topic": "Politics",
+      "answer_type": "Place",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1980525",
+          "status": "error",
+          "error": "FetchUnavailableError: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1980525 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://asean.org/asean-india-collaboration-fosters-grassroots-innovation-at-aigif-2023/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1982421",
+          "status": "error",
+          "error": "FetchUnavailableError: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1982421 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 802,
+      "output_tokens": 1653,
+      "search_s": 1.6751797079923563,
+      "scrape_s": 4.91859674997977
+    },
+    {
+      "id": 3445,
+      "question": "How old was Aniol Serrasolses when he kayaked for the first time down the largest glacial waterfall ever recorded in Norway?",
+      "answer": "32",
+      "topic": "Sports",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.bbc.com/news/world-67578559",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.bbc.com/news/av/world-67578560",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://news.cgtn.com/news/2023-11-30/Kayaker-Serrasolses-completes-biggest-descent-of-glacial-waterfall-1p9DitUHEAw/p.html",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 6242,
+      "output_tokens": 8275,
+      "search_s": 1.6609589999716263,
+      "scrape_s": 3.609738541999832
+    },
+    {
+      "id": 3556,
+      "question": "On what date, month, and year did Mussolini declare before 60,000 people at the Fascist Congress in Naples, \"Our program is simple: we want to rule Italy\"?",
+      "answer": "October 24, 1922",
+      "topic": "Politics",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/National_Fascist_Party",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/March_on_Rome",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.nationalgeographic.com/history/article/benito-mussolini-rise-of-fascism-in-italy",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 46270,
+      "output_tokens": 7928,
+      "search_s": 1.801400708995061,
+      "scrape_s": 4.1961383749730885
+    },
+    {
+      "id": 3626,
+      "question": "What year was the Süleymaniye damaged in the great fire?",
+      "answer": "1660",
+      "topic": "History",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Süleymaniye_Mosque",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://hum54-15.omeka.fas.harvard.edu/exhibits/show/suleymaniye/deterioration",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.ancient-history-sites.com/sites/suleymaniye-mosque/",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.ancient-history-sites.com/sites/suleymaniye-mosque/ answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 18272,
+      "output_tokens": 4149,
+      "search_s": 2.2298852499807253,
+      "scrape_s": 2.7603874999913387
+    },
+    {
+      "id": 3669,
+      "question": "In which city in India is the flyover bridge named after Sam Manekshaw?",
+      "answer": "Ahmedabad",
+      "topic": "Geography",
+      "answer_type": "Place",
+      "status": "search_failed",
+      "error": "RuntimeError: search() returned 0 results for 'In which city in India is the flyover bridge named after Sam Manekshaw?' after 3 attempts. This is almost certainly a transient backend rate limit (not a genuine zero-result query) -- do not trust or publish this run's numbers. Wait and re-run.",
+      "pages": [],
+      "pages_scored": 0,
+      "dataset_copies": 0,
+      "answer_in_pages": false,
+      "answer_in_output": false,
+      "page_tokens": 0,
+      "output_tokens": 0,
+      "search_s": 15.215996457991423,
+      "scrape_s": 0.0
+    },
+    {
+      "id": 3867,
+      "question": "How many people were involved in making the largest human DNA helix, achieved by the Medical University of Varna (Bulgaria) in Varna, Bulgaria, on April 23, 2016?",
+      "answer": "4,000",
+      "topic": "Other",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.guinnessworldrecords.com/news/2016/5/medical-students-in-bulgaria-break-record-for-largest-human-dna-helix-427372",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.mu-varna.bg/EN/Pages/rekord-mu-varna.aspx",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.novinite.com/articles/174184/Bulgaria's+Varna+Sets+Guinness+World+Record+for+Largest+Human+DNA+Helix",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.novinite.com/articles/174184/Bulgaria's+Varna+Sets+Guinness+World+Record+for+Largest+Human+DNA+Helix answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 2123,
+      "output_tokens": 3982,
+      "search_s": 8.961279791983543,
+      "scrape_s": 4.477632707974408
+    },
+    {
+      "id": 3904,
+      "question": "What was the name of the cannibal in the Whistleblower DLC of the 2013 video game \"Outlast\"?",
+      "answer": "Frank Manera",
+      "topic": "Video games",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://outlast.fandom.com/wiki/Frank_Manera",
+          "status": "error",
+          "error": "FetchUnavailableError: https://outlast.fandom.com/wiki/Frank_Manera answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=239515607",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://the-dead-meat.fandom.com/wiki/Frank_Manera",
+          "status": "error",
+          "error": "FetchUnavailableError: https://the-dead-meat.fandom.com/wiki/Frank_Manera answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 5681,
+      "output_tokens": 2813,
+      "search_s": 2.541194249992259,
+      "scrape_s": 2.397311417007586
+    },
+    {
+      "id": 3907,
+      "question": "Sir Isaac Julien's installation piece 'Lost Boundaries' is from which year?",
+      "answer": "2003",
+      "topic": "Art",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Isaac_Julien",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.isaacjulien.com/projects/33/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.themoviedb.org/movie/1167575-lost-boundaries",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 12844,
+      "output_tokens": 4402,
+      "search_s": 8.70359095800086,
+      "scrape_s": 1.9292137089942116
+    },
+    {
+      "id": 3980,
+      "question": "What year did Yohji Yamamoto's mother sell her dressmaking shop?",
+      "answer": "1972.",
+      "topic": "Art",
+      "answer_type": "Date",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Yohji_Yamamoto",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://fashiongtonpost.com/yohji-yamamoto/",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://asia.nikkei.com/spotlight/my-personal-history/yohji-yamamoto/mother-s-dressmaking-shop-in-the-ruins-of-the-war-yohji-yamamoto-2",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 9712,
+      "output_tokens": 6923,
+      "search_s": 1.6207937499857508,
+      "scrape_s": 6.8955017080006655
+    },
+    {
+      "id": 4043,
+      "question": "Who directed the play \"Agamemnon\" at the 2022 Athens Epidaurus Festival?",
+      "answer": "Ulrich Rasche",
+      "topic": "Art",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://aefestival.gr/festival_events/agamemnon/?lang=en",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.thisisathens.org/events/agamemnon-athens-epidaurus-festival-2022",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://artsandculture.google.com/asset/agamemnon-by-aeschylus-residenztheater-ulrich-rasche-director/qAHpr0CtZm7tQA?hl=en",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 2680,
+      "output_tokens": 5344,
+      "search_s": 1.7309977500117384,
+      "scrape_s": 3.987207917001797
+    },
+    {
+      "id": 4134,
+      "question": "What is the name of track 10 on disc 2 of the Sen no Kiseki IV - The End of Saga - original soundtrack?",
+      "answer": "Break In",
+      "topic": "Video games",
+      "answer_type": "Other",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://www.discogs.com/release/28340392-Falcom-Sound-Team-jdk-The-Legend-Of-Heroes-Sen-No-Kiseki-IV-The-End-Of-Saga-Original-Soundtrack-英",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.discogs.com/release/28340392-Falcom-Sound-Team-jdk-The-Legend-Of-Heroes-Sen-No-Kiseki-IV-The-End-Of-Saga-Original-Soundtrack-英 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "http://falcomcdcatalog.jeremyevans.net/album/304",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.discogs.com/sell/release/28340392",
+          "status": "error",
+          "error": "FetchUnavailableError: https://www.discogs.com/sell/release/28340392 answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        }
+      ],
+      "pages_scored": 1,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 535,
+      "output_tokens": 1146,
+      "search_s": 15.69907558299019,
+      "scrape_s": 2.6486991660203785
+    },
+    {
+      "id": 4188,
+      "question": "While Henri d'Angoulême served as the governor of Provence, who was his secretary?",
+      "answer": "François de Malherbe.",
+      "topic": "History",
+      "answer_type": "Person",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Henri_d'Angoulême",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://www.geni.com/people/Henri-d-Angoulême-Baron-de-Fontette/6000000000905010305",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://grokipedia.com/page/Henri_d'Angoulême",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 3,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 8711,
+      "output_tokens": 5270,
+      "search_s": 2.188622250017943,
+      "scrape_s": 2.1298705830122344
+    },
+    {
+      "id": 4270,
+      "question": "How much money did Benny Hinn Ministries donate to the tsunami relief effort in 2007?",
+      "answer": "$250,000",
+      "topic": "Other",
+      "answer_type": "Number",
+      "status": "ok",
+      "error": null,
+      "pages": [
+        {
+          "url": "https://sermons-online.org/author/1074-bennyhinn",
+          "status": "error",
+          "error": "FetchUnavailableError: https://sermons-online.org/author/1074-bennyhinn answered HTTP 403; no readable copy of the page was available",
+          "dataset_copy": false,
+          "answer_in_page": false,
+          "answer_in_output": false
+        },
+        {
+          "url": "https://www.factsnippet.com/site/facts-about-benny-hinn.html",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        },
+        {
+          "url": "https://alchetron.com/Benny-Hinn",
+          "status": "ok",
+          "error": null,
+          "dataset_copy": false,
+          "answer_in_page": true,
+          "answer_in_output": true
+        }
+      ],
+      "pages_scored": 2,
+      "dataset_copies": 0,
+      "answer_in_pages": true,
+      "answer_in_output": true,
+      "page_tokens": 5992,
+      "output_tokens": 4383,
+      "search_s": 1.8576722920115571,
+      "scrape_s": 2.613913125009276
+    }
+  ]
+}

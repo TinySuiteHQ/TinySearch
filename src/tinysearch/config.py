@@ -73,6 +73,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "browser_snapshot_depth": 0,
     "browser_response_char_budget": 20000,
     "browser_screenshots": False,
+    "browser_screenshots_for_model": False,
     "site_icons": False,
     "browser_idle_shutdown_seconds": 300.0,
     "browser_action_timeout_seconds": 10.0,
@@ -325,6 +326,9 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
     )
     config["scrape_http_first"] = _flag(config.get("scrape_http_first"), "scrape_http_first")
     config["browser_screenshots"] = _flag(config.get("browser_screenshots"), "browser_screenshots")
+    config["browser_screenshots_for_model"] = _flag(
+        config.get("browser_screenshots_for_model"), "browser_screenshots_for_model"
+    )
     config["site_icons"] = _flag(config.get("site_icons"), "site_icons")
     return config
 

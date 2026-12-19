@@ -242,3 +242,85 @@ class YamlEscapeTests(unittest.TestCase):
     def test_unknown_escape_returns_snapshot_unchanged(self) -> None:
         snapshot = '- text: "bad \\q escape"'
         self.assertEqual(clean_snapshot(snapshot), snapshot)
+
+
+class InlineRunTests(unittest.TestCase):
+    def test_a_list_item_with_links_reads_as_one_line(self) -> None:
+        snapshot = (
+            "- listitem:\n"
+            "  - text: The\n"
+            '  - link "Google Chrome":\n'
+            "    - /url: /wiki/Chrome\n"
+            "  - text: web browser used a Bloom filter to identify malicious\n"
+            '  - link "URLs":\n'
+            "    - /url: /wiki/URL\n"
+            "  - text: .\n"
+        )
+        self.assertEqual(
+            clean_snapshot(snapshot),
+            "- The Google Chrome web browser used a Bloom filter to identify malicious URLs.",
+        )
+
+    def test_a_paragraph_with_emphasis_and_code_reads_as_one_line(self) -> None:
+        snapshot = (
+            "- paragraph:\n"
+            "  - text: Use\n"
+            "  - code: asyncio.TaskGroup\n"
+            "  - text: (added in\n"
+            "  - emphasis: 3.11\n"
+            "  - text: )\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Use asyncio.TaskGroup (added in 3.11)")
+
+    def test_blocks_inside_a_list_item_keep_their_own_lines(self) -> None:
+        snapshot = (
+            "- listitem:\n"
+            "  - paragraph: First block\n"
+            "  - paragraph: Second block\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "- First block\nSecond block")
+
+
+    def test_a_span_inside_a_paragraph_stays_in_the_line(self) -> None:
+        snapshot = (
+            "- paragraph:\n"
+            "  - text: Terence Tao (Chinese:\n"
+            "  - generic: 陶哲軒\n"
+            "  - text: ; born 1975) works on\n"
+            '  - link "combinatorics":\n'
+            "    - /url: /wiki/Combinatorics\n"
+            "  - text: .\n"
+        )
+        self.assertEqual(
+            clean_snapshot(snapshot),
+            "Terence Tao (Chinese: 陶哲軒; born 1975) works on combinatorics.",
+        )
+
+    def test_a_container_with_its_own_text_between_links_reads_as_one_line(self) -> None:
+        snapshot = (
+            "- generic:\n"
+            "  - text: Not to be confused with\n"
+            '  - link "Bloom (shader effect)":\n'
+            "    - /url: /wiki/Bloom_(shader_effect)\n"
+            "  - text: .\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Not to be confused with Bloom (shader effect).")
+
+    def test_a_container_of_links_alone_keeps_one_line_per_link(self) -> None:
+        snapshot = (
+            "- generic:\n"
+            '  - link "Home":\n'
+            "    - /url: /\n"
+            '  - link "About":\n'
+            "    - /url: /about\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Home\nAbout")
+
+    def test_a_container_of_spans_keeps_one_line_per_span(self) -> None:
+        snapshot = (
+            "- generic:\n"
+            "  - text: Intro\n"
+            "  - generic: First block\n"
+            "  - generic: Second block\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Intro\nFirst block\nSecond block")

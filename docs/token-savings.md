@@ -22,12 +22,11 @@ control what the client does with that evidence afterward.
 
 ## The benchmark
 
-<p align="center">
-  <img src="../assets/token-savings-benchmark.svg" alt="Benchmark: TinySearch uses 64% fewer tokens than a naive search-and-fetch agent across 8 research queries, cutting modeled input cost per 1,000 queries from $55.08 to $20.03 at $3 per million tokens" width="900" />
-</p>
-
-The cost panel uses an illustrative $3.00 per million input-token rate and
-excludes search, crawling, model output, and downstream agent use.
+Across 8 research queries, TinySearch sent 64% fewer tokens to the model than
+a naive search-and-fetch agent reading the same pages. At an illustrative
+$3.00 per million input tokens, that cuts modeled input cost per 1,000 queries
+from $55.08 to $20.03. The cost figure excludes search, crawling, model output,
+and downstream agent use.
 
 The naive baseline isn't a strawman product, it's the same pages TinySearch
 crawled for each query, fed to the model unfiltered, the way a generic
@@ -38,5 +37,5 @@ tool-result text, TinySearch's primary interface. Reproduce or rerun it
 yourself:
 
 ```bash
-python scripts/benchmark_token_savings.py --json-out report.json
+python benchmarks/token_savings.py --json-out report.json
 ```

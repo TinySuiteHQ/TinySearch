@@ -37,7 +37,13 @@ class CliDispatchTests(unittest.TestCase):
         with patch("tinysearch.cli._run_setup", return_value=0) as run_setup:
             with self.assertRaises(SystemExit):
                 main(["setup", "--with-system-deps"])
-        run_setup.assert_called_once_with(True)
+        run_setup.assert_called_once_with(True, None, False)
+
+    def test_setup_passes_clients_and_yes(self) -> None:
+        with patch("tinysearch.cli._run_setup", return_value=0) as run_setup:
+            with self.assertRaises(SystemExit):
+                main(["setup", "--clients", "cursor,vscode", "--yes"])
+        run_setup.assert_called_once_with(False, "cursor,vscode", True)
 
     def test_doctor_dispatches(self) -> None:
         with patch("tinysearch.cli._run_doctor", return_value=1) as run_doctor:

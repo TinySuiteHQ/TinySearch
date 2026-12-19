@@ -211,7 +211,8 @@ load, a cookie interstitial, a "load more" control, or a client-side search
 UI. They are an observe-then-act loop over one live page, not a batch call.
 
 browser_navigate(url) opens the page. browser_act(action, ...) then performs
-one operation on that same page: look, click, type, wait_for, tabs, or close.
+one operation on that same page: look, click, type, select, hover, scroll,
+press, back, forward, wait_for, tabs, or close.
 Address elements only by a ref such as
 [ref=e42] that you actually saw in a returned view -- never invent a ref or
 a CSS selector.
@@ -451,7 +452,8 @@ async def _browser(name: str, **arguments: Any) -> CallToolResult:
 
     The text is the result, for the model. With browser_screenshots on, a
     JPEG of the page rides along marked audience=["user"]: for a client that
-    shows the browser at work, not for the model's context.
+    shows the browser at work, not for the model's context. With
+    browser_screenshots_for_model on, it is marked for the model too.
     """
     from tinysearch.services.activity_service import record_quietly
     from tinysearch.services.browser_tool_service import call_tool_view
@@ -481,7 +483,11 @@ async def _browser(name: str, **arguments: Any) -> CallToolResult:
                     type="image",
                     data=base64.b64encode(shot.data).decode("ascii"),
                     mimeType="image/jpeg",
-                    annotations=Annotations(audience=["user"]),
+                    annotations=Annotations(
+                        audience=["user", "assistant"]
+                        if config.get("browser_screenshots_for_model")
+                        else ["user"]
+                    ),
                     # The cursor is drawn on the picture; its position is here too,
                     # for a client that animates its own pointer between actions.
                     _meta={"tinysearch/screenshot": {"width": shot.width, "height": shot.height, "cursor": shot.cursor}},
@@ -577,6 +583,11 @@ async def browser_navigate_tool(
         "look() reads it without touching it. "
         "click(target) / type(target, text, submit) act on a ref you saw in a "
         "returned view; never invent a ref or selector, never type credentials. "
+        "select(target, text) picks a dropdown option by label or value. "
+        "hover(target) opens menus that show on mouse-over. "
+        "scroll(target | direction) loads content a page adds as it scrolls. "
+        "press(key, target?) e.g. Escape to dismiss a dialog. "
+        "back() / forward() move through this tab's history. "
         "wait_for(time | text | text_gone). "
         "tabs(tab_action, index). close() when done. "
         "All but close return a page view, so "
@@ -589,11 +600,28 @@ async def browser_navigate_tool(
 async def browser_act_tool(
     action: Annotated[
         str,
-        Field(description="look|click|type|wait_for|tabs|close"),
+        Field(
+            description="look|click|type|select|hover|scroll|press|back|forward|wait_for|tabs|close"
+        ),
     ],
-    target: Annotated[str, Field(description="click, type: element ref, e.g. 'e42'.")] = "",
-    text: Annotated[str, Field(description="type: text to enter. wait_for: text to await.")] = "",
+    target: Annotated[
+        str, Field(description="click, type, select, hover, scroll, press: element ref, e.g. 'e42'.")
+    ] = "",
+    text: Annotated[
+        str,
+        Field(description="type: text to enter. select: option label or value. wait_for: text to await."),
+    ] = "",
     submit: Annotated[bool, Field(description="type: press Enter.")] = False,
+    direction: Annotated[str, Field(description="scroll: down|up|bottom|top (default down).")] = "",
+    key: Annotated[
+        str,
+        Field(
+            description=(
+                "press: Escape|Enter|Tab|Shift+Tab|Space|Backspace|ArrowUp|ArrowDown|"
+                "ArrowLeft|ArrowRight|PageUp|PageDown|Home|End."
+            )
+        ),
+    ] = "",
     find: Annotated[str, _FIND_FIELD] = "",
     depth: Annotated[int, _DEPTH_FIELD] = 0,
     time: Annotated[float, Field(description="wait_for: seconds.")] = 0.0,
@@ -613,6 +641,8 @@ async def browser_act_tool(
         "target": target,
         "text": text,
         "submit": submit,
+        "direction": direction,
+        "key": key,
         "find": find,
         "depth": depth,
         "time_seconds": time,

@@ -197,6 +197,41 @@ class BatchSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.results[0].url, "https://www.sec.gov/report")
 
 
+    async def test_backends_that_answer_with_nothing_give_status_empty(self) -> None:
+        with patch.object(
+            web_search_service,
+            "_backend_attempt_plan",
+            return_value=[("one", lambda: []), ("two", lambda: [])],
+        ):
+            response = (await search_batch_with_metadata(
+                [{"query": "nothing here", "domains": []}], limit=10,
+                config={"blocked_domains": []}, concurrency=1,
+            ))[0]
+        self.assertEqual(response.status, "empty")
+        self.assertEqual(response.results, [])
+        self.assertIsNone(response.error)
+        self.assertEqual([attempt["state"] for attempt in response.attempts], ["responded", "responded"])
+
+
+class EmptySearchRenderingTests(unittest.TestCase):
+    def test_an_empty_item_says_so_and_suggests_what_to_do(self) -> None:
+        from tinysearch.services.grounded_prompt_service import format_search_batch_results
+
+        text = format_search_batch_results(items=[{"query": "q", "status": "empty", "results": []}])
+        self.assertIn('<item index="1" status="empty">', text)
+        self.assertIn("<results />", text)
+        self.assertIn("A rephrased or shorter query", text)
+
+    def test_an_ok_item_carries_no_note(self) -> None:
+        from tinysearch.services.grounded_prompt_service import format_search_batch_results
+
+        text = format_search_batch_results(items=[{
+            "query": "q", "status": "ok",
+            "results": [{"title": "T", "url": "https://example.com", "preview": "p"}],
+        }])
+        self.assertNotIn("<note>", text)
+
+
 class SearXNGBackendTests(unittest.TestCase):
     def test_searxng_json_response_maps_to_search_results(self) -> None:
         payload = {

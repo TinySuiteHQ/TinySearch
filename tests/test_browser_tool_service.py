@@ -18,8 +18,14 @@ SINGLE = {"TINYSEARCH_TRUSTED_USER_HEADER": "", "TINYSEARCH_TRUSTED_PROXY_CIDRS"
 
 
 class ToolSurfaceTests(unittest.TestCase):
-    def test_exposes_exactly_seven_operations(self) -> None:
-        self.assertEqual(len(bt.TOOL_NAMES), 7)
+    def test_exposes_exactly_thirteen_operations(self) -> None:
+        self.assertEqual(len(bt.TOOL_NAMES), 13)
+
+    def test_press_keys_carry_no_shortcut_modifiers(self) -> None:
+        """press must not reach save, print or open shortcuts."""
+        for key in bt.PRESS_KEYS:
+            for modifier in ("Control", "Meta", "Alt"):
+                self.assertNotIn(modifier, key)
 
     def test_no_code_execution_or_side_effecting_tools(self) -> None:
         for banned in (
@@ -255,6 +261,156 @@ class SessionBehaviourTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("video number 2", result)
         self.assertNotIn("video number 4", result)
 
+    async def test_select_chooses_the_option_on_the_referenced_element(self) -> None:
+        session = self._session()
+        locator = MagicMock(select_option=AsyncMock())
+        session._page.locator = MagicMock(return_value=locator)
+
+        await session.select("e7", "Newest first")
+
+        session._page.locator.assert_any_call("aria-ref=e7")
+        locator.select_option.assert_awaited_once_with("Newest first")
+
+    async def test_select_refuses_a_raw_selector(self) -> None:
+        session = self._session()
+        with self.assertRaises(bt.BrowserToolError):
+            await session.select("select#sort", "Newest first")
+
+    def _scrolling_page(self, session, *, stop_after: int | None = None):
+        """A page whose scroll position follows the wheel, up to `stop_after` moves."""
+        page = session._page
+        page.viewport_size = {"width": 1280, "height": 800}
+        state = {"y": 0.0, "moves": 0}
+
+        async def wheel(_x, delta):
+            if stop_after is None or state["moves"] < stop_after:
+                state["y"] += delta
+                state["moves"] += 1
+
+        page.mouse = MagicMock(wheel=AsyncMock(side_effect=wheel), move=AsyncMock())
+        page.evaluate = AsyncMock(side_effect=lambda _expr: [0, state["y"], 0])
+        page.wait_for_timeout = AsyncMock()
+        return state
+
+    async def test_scroll_defaults_to_one_screen_down_with_the_wheel(self) -> None:
+        session = self._session()
+        state = self._scrolling_page(session)
+
+        await session.scroll()
+
+        session._page.mouse.wheel.assert_awaited_once_with(0, 800 * 0.9)
+        self.assertEqual(state["y"], 800 * 0.9)
+
+    async def test_scroll_up_goes_one_screen_back(self) -> None:
+        session = self._session()
+        self._scrolling_page(session)
+        await session.scroll(direction="up")
+        session._page.mouse.wheel.assert_awaited_once_with(0, -800 * 0.9)
+
+    async def test_scroll_bottom_steps_until_the_page_stops_moving(self) -> None:
+        session = self._session()
+        state = self._scrolling_page(session, stop_after=3)
+
+        await session.scroll(direction="bottom")
+
+        self.assertEqual(state["moves"], 3)
+        # Three moves, then one wheel that did not move the page ends it.
+        self.assertEqual(session._page.mouse.wheel.await_count, 4)
+
+    async def test_scroll_bottom_stops_on_an_endless_page(self) -> None:
+        session = self._session()
+        self._scrolling_page(session)
+
+        await session.scroll(direction="bottom")
+
+        self.assertEqual(session._page.mouse.wheel.await_count, bt.SCROLL_MAX_SCREENS)
+
+    async def test_scroll_brings_a_target_into_view(self) -> None:
+        session = self._session()
+        locator = MagicMock(scroll_into_view_if_needed=AsyncMock())
+        session._page.locator = MagicMock(return_value=locator)
+        session._page.mouse = MagicMock(wheel=AsyncMock())
+
+        await session.scroll(target="e9")
+
+        session._page.locator.assert_any_call("aria-ref=e9")
+        locator.scroll_into_view_if_needed.assert_awaited_once()
+        session._page.mouse.wheel.assert_not_awaited()
+
+    async def test_scroll_rejects_an_unknown_direction_and_target_with_direction(self) -> None:
+        session = self._session()
+        with self.assertRaises(bt.BrowserToolError):
+            await session.scroll(direction="sideways")
+        with self.assertRaises(bt.BrowserToolError):
+            await session.scroll(target="e9", direction="down")
+
+    async def test_hover_rests_on_the_referenced_element(self) -> None:
+        session = self._session()
+        locator = MagicMock(hover=AsyncMock())
+        session._page.locator = MagicMock(return_value=locator)
+
+        await session.hover("e5")
+
+        session._page.locator.assert_any_call("aria-ref=e5")
+        locator.hover.assert_awaited_once()
+
+    async def test_back_and_forward_move_through_history(self) -> None:
+        session = self._session()
+        session._page.go_back = AsyncMock(return_value=MagicMock())
+        session._page.go_forward = AsyncMock(return_value=MagicMock())
+
+        await session.back()
+        await session.forward()
+
+        session._page.go_back.assert_awaited_once()
+        session._page.go_forward.assert_awaited_once()
+
+    async def test_back_and_forward_say_when_there_is_nowhere_to_go(self) -> None:
+        session = self._session()
+        session._page.go_back = AsyncMock(return_value=None)
+        session._page.go_forward = AsyncMock(return_value=None)
+        with self.assertRaises(bt.BrowserToolError):
+            await session.back()
+        with self.assertRaises(bt.BrowserToolError):
+            await session.forward()
+
+    async def test_the_header_says_where_the_view_is(self) -> None:
+        session = self._session()
+        session._page.evaluate = AsyncMock(return_value=[1600, 800, 8000])
+
+        view = await session.look()
+
+        self.assertIn("- Scroll: 22% down; about 2 screens above, about 7 screens below", view)
+
+    async def test_the_header_leaves_out_the_line_when_it_cannot_be_measured(self) -> None:
+        session = self._session()
+        session._page.evaluate = AsyncMock(side_effect=RuntimeError("gone"))
+
+        view = await session.look()
+
+        self.assertNotIn("- Scroll:", view)
+        self.assertIn("- Page URL:", view)
+
+    async def test_press_sends_an_allowed_key_to_the_page_or_target(self) -> None:
+        session = self._session()
+        session._page.keyboard = MagicMock(press=AsyncMock())
+        locator = MagicMock(press=AsyncMock())
+        session._page.locator = MagicMock(return_value=locator)
+
+        await session.press("Escape")
+        await session.press("ArrowDown", target="e3")
+
+        session._page.keyboard.press.assert_awaited_once_with("Escape")
+        locator.press.assert_awaited_once_with("ArrowDown")
+
+    async def test_press_refuses_keys_outside_the_list(self) -> None:
+        session = self._session()
+        session._page.keyboard = MagicMock(press=AsyncMock())
+        for key in ("Control+s", "Meta+p", "F12", "a"):
+            with self.assertRaises(bt.BrowserToolError):
+                await session.press(key)
+        session._page.keyboard.press.assert_not_awaited()
+
     async def test_wait_for_requires_exactly_one_condition(self) -> None:
         session = self._session()
         for kwargs in ({}, {"time_seconds": 1, "text": "a"}):
@@ -279,14 +435,120 @@ class SessionBehaviourTests(unittest.IsolatedAsyncioTestCase):
         session._runtime.close.assert_awaited_once()
 
 
+class PointerAcrossPagesTests(unittest.IsolatedAsyncioTestCase):
+    async def _run(self, url_after: str) -> bt.BrowserSession:
+        session = bt.BrowserSession(normalize_config({"browser_screenshots": True}))
+        session._page = MagicMock()
+        session._page.is_closed.return_value = False
+        session._page.url = "https://example.com/search"
+        session._cursor = (100.0, 200.0)
+
+        async def click(**_kwargs):
+            session._page.url = url_after
+            return "view"
+
+        session.click = click
+        session.screenshot = AsyncMock(return_value=None)
+        with patch.object(bt, "acquire_session", AsyncMock(return_value=session)):
+            await bt.call_tool_view("click", session._config, target="e1")
+        return session
+
+    async def test_a_click_that_opens_another_page_clears_the_pointer(self) -> None:
+        session = await self._run("https://example.com/result")
+        self.assertIsNone(session._cursor)
+
+    async def test_a_click_that_stays_on_the_page_keeps_it(self) -> None:
+        session = await self._run("https://example.com/search#section")
+        self.assertEqual(session._cursor, (100.0, 200.0))
+
+
+class HeadingNameTests(unittest.TestCase):
+    def test_a_heading_wrapping_a_link_is_named_after_it(self) -> None:
+        snapshot = (
+            "- heading [level=2] [ref=e326]:\n"
+            '  - link "Task groups" [ref=e327] [cursor=pointer]:\n'
+            '    - /url: "#id6"\n'
+            "- paragraph [ref=e328]: Task groups combine"
+        )
+        named = bt.name_headings(snapshot)
+        self.assertIn('- heading "Task groups" [level=2] [ref=e326]:', named)
+        self.assertIn('  - link "Task groups" [ref=e327]', named)
+        self.assertIn("Found 1 matches", bt.filter_snapshot(named, 'heading "Task groups'))
+
+    def test_named_headings_and_quotes_are_kept(self) -> None:
+        snapshot = (
+            '- heading "Already named" [level=2] [ref=e1]\n'
+            "- heading [level=3] [ref=e2]:\n"
+            '  - text: Say "hi"\n'
+            "  - generic [ref=e3]: now"
+        )
+        named = bt.name_headings(snapshot)
+        self.assertIn('- heading "Already named" [level=2] [ref=e1]', named)
+        self.assertIn('- heading "Say \\"hi\\" now" [level=3] [ref=e2]:', named)
+
+    def test_a_heading_with_no_text_inside_stays_as_it_is(self) -> None:
+        snapshot = "- heading [level=2] [ref=e1]:\n  - img [ref=e2]"
+        self.assertEqual(bt.name_headings(snapshot), snapshot)
+
+
+class ScrollLineTests(unittest.TestCase):
+    def test_a_page_that_fits_says_so(self) -> None:
+        self.assertEqual(bt.describe_scroll(0, 800, 820), "- Scroll: the whole page is in view")
+
+    def test_top_and_bottom(self) -> None:
+        self.assertEqual(
+            bt.describe_scroll(0, 800, 4000), "- Scroll: top of the page; about 4 screens below"
+        )
+        self.assertEqual(
+            bt.describe_scroll(3200, 800, 4000), "- Scroll: bottom of the page; about 4 screens above"
+        )
+
+    def test_within_a_percent_of_the_end_counts_as_the_end(self) -> None:
+        self.assertEqual(
+            bt.describe_scroll(14_150, 720, 15_000),
+            "- Scroll: bottom of the page; about 20 screens above",
+        )
+
+    def test_less_than_a_screen_and_singular(self) -> None:
+        self.assertEqual(
+            bt.describe_scroll(400, 800, 2000),
+            "- Scroll: 33% down; less than a screen above, about 1 screen below",
+        )
+
+
+class ScreenshotSettingTests(unittest.TestCase):
+    def test_either_setting_takes_pictures(self) -> None:
+        self.assertFalse(bt.screenshots_wanted(normalize_config()))
+        self.assertTrue(bt.screenshots_wanted(normalize_config({"browser_screenshots": True})))
+        self.assertTrue(
+            bt.screenshots_wanted(normalize_config({"browser_screenshots_for_model": True}))
+        )
+
+    def test_model_screenshots_are_off_by_default(self) -> None:
+        self.assertFalse(normalize_config()["browser_screenshots_for_model"])
+
+
 class ResolveActArgumentsTests(unittest.TestCase):
     def test_every_folded_action_is_routable(self) -> None:
         self.assertEqual(set(bt.ACT_ACTIONS), set(bt.TOOL_NAMES) - {"navigate"})
 
     def test_view_arguments_reach_every_action_that_returns_a_view(self) -> None:
-        for action in ("look", "click", "type", "wait_for", "tabs"):
+        for action in (
+            "look", "click", "type", "select", "hover", "scroll", "press",
+            "back", "forward", "wait_for", "tabs",
+        ):
             accepted, _ = bt._ACT_PARAMETERS[action]
             self.assertLessEqual(set(bt.VIEW_ARGUMENTS), set(accepted), action)
+
+    def test_new_actions_check_their_required_arguments(self) -> None:
+        with self.assertRaises(bt.BrowserToolError):
+            bt.resolve_act_arguments("select", {"target": "e1", "text": ""})
+        with self.assertRaises(bt.BrowserToolError):
+            bt.resolve_act_arguments("press", {"key": ""})
+        self.assertEqual(bt.resolve_act_arguments("scroll", {"direction": "", "target": ""}), {})
+        self.assertEqual(
+            bt.resolve_act_arguments("press", {"key": "Escape", "text": "x"}), {"key": "Escape"}
+        )
 
     def test_unknown_action_is_rejected(self) -> None:
         with self.assertRaises(bt.BrowserToolError):
@@ -667,6 +929,18 @@ class McpAdapterOwnershipTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(image.meta, {"tinysearch/screenshot": {
             "width": 1280, "height": 720, "cursor": {"x": 5, "y": 6, "pressed": True}}})
 
+    async def test_for_the_model_the_screenshot_is_marked_for_both(self) -> None:
+        from tinysearch.servers import mcp_server
+
+        config = normalize_config({"browser_screenshots_for_model": True})
+        with patch("tinysearch.services.browser_tool_service.call_tool_view",
+                   AsyncMock(return_value=bt.BrowserView("- Page URL: x", bt.Screenshot(
+                       b"\xff\xd8jpeg", 1280, 720, None)))), \
+                patch.object(mcp_server, "load_tinysearch_config", return_value=config):
+            result = await mcp_server._browser("look")
+        _text, image = result.content
+        self.assertEqual(image.annotations.audience, ["user", "assistant"])
+
     async def test_without_a_screenshot_it_is_text_alone(self) -> None:
         from tinysearch.servers import mcp_server
 
@@ -679,3 +953,34 @@ class McpAdapterOwnershipTests(unittest.IsolatedAsyncioTestCase):
         from tinysearch.servers import mcp_server
 
         self.assertIsNone(mcp_server._client_connection())
+
+
+class PageMovesOnTests(unittest.IsolatedAsyncioTestCase):
+    async def test_a_url_that_downloads_a_file_points_to_scrape_urls(self) -> None:
+        from tinysearch.services.browser_tool_service import BrowserToolError, _goto
+
+        class Page:
+            async def goto(self, url: str, wait_until: str) -> None:
+                raise RuntimeError("Page.goto: Download is starting")
+
+        with self.assertRaisesRegex(BrowserToolError, "file to download, not a page; scrape_urls"):
+            await _goto(Page(), "https://example.com/report.pdf")
+
+    async def test_a_page_that_moves_on_mid_scroll_ends_the_scroll(self) -> None:
+        from tinysearch.services.browser_tool_service import _scroll_position
+
+        class Page:
+            async def evaluate(self, expression: str) -> None:
+                raise RuntimeError("Page.evaluate: Execution context was destroyed, most likely because of a navigation")
+
+        self.assertIsNone(await _scroll_position(Page()))
+
+    async def test_other_scroll_errors_are_reported(self) -> None:
+        from tinysearch.services.browser_tool_service import _scroll_position
+
+        class Page:
+            async def evaluate(self, expression: str) -> None:
+                raise RuntimeError("Target closed")
+
+        with self.assertRaises(RuntimeError):
+            await _scroll_position(Page())

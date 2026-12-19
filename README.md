@@ -79,7 +79,25 @@ Fast `search` starts without Chromium or an embedding model. The first scrape in
 uvx --from "tinysuite-search[server]" tinysearch setup
 ```
 
+`setup --clients` also adds the entry above to your MCP clients: name them (`claude-code`, `claude-desktop`, `cursor`, `windsurf`, `vscode`) or pass `detected` for every one installed. Each change is shown before it is made, and a client that already has a `tinysearch` entry keeps it.
+
+```bash
+uvx --from "tinysuite-search[server]" tinysearch setup --clients detected
+```
+
 From Python, `pip install tinysuite-search` and call `search` and `scrape_urls` directly ([Python library](https://tinysuite.dev/docs/tinysearch/#python-library)). The recommended flow is the same everywhere: `search` for lightweight discovery, then `scrape_urls` for the pages worth reading.
+
+## Tools
+
+| MCP tool | What it does |
+| --- | --- |
+| `search` | Searches the web for one to five queries at once and returns titles, URLs and snippets, optionally limited to given domains. It doesn't open the pages. |
+| `scrape_urls` | Reads up to five pages, PDFs or Word files (configurable) and returns the passages most relevant to each item's query, with source URLs, within a token budget. Without a query it returns the page in order. |
+| `browser_navigate` | Opens a page in a real browser and returns an outline of it, with a reference for every element the model can act on. |
+| `browser_act` | Acts on that page: `look`, `click`, `type`, `select`, `hover`, `scroll`, `press`, `back`, `forward`, `wait_for`, `tabs` and `close`. Each action returns the updated outline. |
+| `get_current_datetime` | Returns the current date and time in UTC, for questions about recent events or relative dates such as "this year". |
+
+The recommended flow is `search` for discovery, then `scrape_urls` for the pages worth reading. The browser tools are for pages that only show their content after an interaction. [MCP tools](https://tinysuite.dev/docs/tinysearch/#mcp-tools) has every parameter and response.
 
 ## Documentation
 
@@ -97,7 +115,7 @@ The full reference lives at **[tinysuite.dev/docs/tinysearch](https://tinysuite.
 | [Configuration](https://tinysuite.dev/docs/tinysearch/#configuration) | Every setting and environment variable: search backends, browser, CDP, proxies, the fallback fetcher |
 | [Troubleshooting](https://tinysuite.dev/docs/tinysearch/#troubleshooting) | Installation checks and common failures |
 
-In this repository: [docs/token-savings.md](docs/token-savings.md) is the benchmark and the script to rerun it, [docs/fetching.md](docs/fetching.md) is how TinySearch reads a page, step by step, with every browser and fetch setting, [docs/fallback-fetcher.md](docs/fallback-fetcher.md) is the full contract a fallback fetch service implements, [docs/fallback-browser.md](docs/fallback-browser.md) covers a second browser TinySearch can use when a page answers HTTP 403, 429 or 503, and [configs/tinysearch_config.json](configs/tinysearch_config.json) is an annotated example configuration.
+In this repository: [docs/token-savings.md](docs/token-savings.md) is the benchmark and the script to rerun it, [docs/simpleqa.md](docs/simpleqa.md) scores how often TinySearch surfaces the answers to SimpleQA questions, [docs/page-sweep.md](docs/page-sweep.md) checks how well TinySearch reads pages nobody picked, [docs/browser-tools.md](docs/browser-tools.md) covers `browser_navigate` and `browser_act`, [docs/fetching.md](docs/fetching.md) is how TinySearch reads a page, step by step, with every browser and fetch setting, [docs/fallback-fetcher.md](docs/fallback-fetcher.md) is the full contract a fallback fetch service implements, [docs/fallback-browser.md](docs/fallback-browser.md) covers a second browser TinySearch can use when a page answers HTTP 403, 429 or 503, and [configs/tinysearch_config.json](configs/tinysearch_config.json) is an annotated example configuration.
 
 ## Development
 

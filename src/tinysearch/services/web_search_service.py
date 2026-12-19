@@ -818,8 +818,10 @@ async def search_batch_with_metadata(
                     last = attempts[-1]
                     telemetry.complete(outcome="error", error_type=str(last["state"]))
                     return BatchSearchResponse([], domains, "error", attempts, {"code": last["state"], "message": str(last.get("reason") or "all search backends failed")}, round((asyncio.get_running_loop().time() - started) * 1000))
+                # The backends answered, with nothing for this query: its own
+                # status, so a caller can tell it apart from results.
                 telemetry.complete(result_count=0)
-                return BatchSearchResponse([], domains, "ok", attempts, None, round((asyncio.get_running_loop().time() - started) * 1000))
+                return BatchSearchResponse([], domains, "empty", attempts, None, round((asyncio.get_running_loop().time() - started) * 1000))
 
     return await asyncio.gather(*(run_item(item) for item in items))
 

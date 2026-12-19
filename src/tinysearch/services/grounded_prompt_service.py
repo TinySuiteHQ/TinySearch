@@ -179,7 +179,16 @@ def format_search_batch_results(*, items: Sequence[dict[str, Any]]) -> str:
             lines.append("</item>")
             continue
         results = item.get("results") or []
-        if not results:
+        if status == "empty":
+            lines.extend([
+                "<results />",
+                "<note>",
+                "The search backend answered with no results for this query. "
+                "A rephrased or shorter query may find some; so may the same "
+                "query again a little later.",
+                "</note>",
+            ])
+        elif not results:
             lines.append("<results />")
         else:
             lines.append("<results>")

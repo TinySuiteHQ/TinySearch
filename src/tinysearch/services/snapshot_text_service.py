@@ -66,6 +66,23 @@ _ENTRY_RE = re.compile(
 )
 _LEVEL_RE = re.compile(r"\[level=(\d+)\]")
 _CELL_ROLES = frozenset({"cell", "gridcell", "columnheader", "rowheader"})
+# Roles that sit inside a line of text rather than starting one. A paragraph or
+# list item whose children are all of these reads as one line, the way the page
+# shows it, instead of breaking at every link. `generic` is left out here: it is
+# as often a block as a span (see `_is_inline` for where it counts as a span).
+_INLINE_ROLES = frozenset({
+    "text", "link", "strong", "emphasis", "code", "mark", "superscript",
+    "subscript", "deletion", "insertion", "time", "/url",
+})
+# Blocks that hold one run of text, so their inline children join into a line.
+_TEXT_BLOCK_ROLES = frozenset({
+    "paragraph", "listitem", "heading", "caption", "term", "definition",
+    "blockquote", "label", "legend", *_CELL_ROLES,
+})
+_IN_TEXT_BLOCK_ROLES = _INLINE_ROLES | {"generic", "img"}
+# No space before these, so "see [link]." reads as "see link." not "see link .".
+_NO_SPACE_BEFORE = tuple(".,;:!?)]}%\u2019\u201d")
+_NO_SPACE_AFTER = tuple("([{/\u2018\u201c")
 
 
 class SnapshotFormatError(ValueError):
@@ -210,12 +227,53 @@ def _children_repeat_name(node: _Node) -> bool:
     return all(_collapse(text) in name for child in node.children for text in _all_strings(child))
 
 
+def _join(parts: list[str]) -> str:
+    """Join pieces of one line of text, without a space before closing punctuation."""
+    line = ""
+    for part in parts:
+        part = _collapse(part)
+        if not part:
+            continue
+        if line and not part.startswith(_NO_SPACE_BEFORE) and not line.endswith(_NO_SPACE_AFTER):
+            line += " "
+        line += part
+    return line
+
+
+def _is_inline(node: _Node, *, in_text_block: bool = False) -> bool:
+    """Whether a subtree is a run of text.
+
+    Inside a paragraph or other text block, a `generic` (a span, such as a
+    name in another language) or an `img` (an inline icon) is part of the
+    run too: those blocks only hold one run of text.
+    """
+    roles = _IN_TEXT_BLOCK_ROLES if in_text_block else _INLINE_ROLES
+    return node.role in roles and all(
+        _is_inline(child, in_text_block=in_text_block) for child in node.children
+    )
+
+
+def _is_text_run(node: _Node, children: list[_Node]) -> bool:
+    """Whether a node's children are one run of text that should read as one line."""
+    if len(children) < 2:
+        return False
+    if node.role in _TEXT_BLOCK_ROLES:
+        return all(_is_inline(child, in_text_block=True) for child in children)
+    # A container that holds text of its own between its links is one run of
+    # text too: a text node can't be a block, so the run can't be several.
+    return (
+        node.role == "generic"
+        and any(child.role == "text" for child in children)
+        and all(_is_inline(child) for child in children)
+    )
+
+
 def _inline_text(node: _Node) -> str:
     """All text of a subtree on one line, with repeated names left out."""
     parts = _own_strings(node)
     if not _children_repeat_name(node):
         parts.extend(text for child in node.children if (text := _inline_text(child)))
-    return " ".join(_collapse(part) for part in parts)
+    return _join(parts)
 
 
 def _render(node: _Node, lines: list[str]) -> None:
@@ -229,6 +287,17 @@ def _render(node: _Node, lines: list[str]) -> None:
         lines.append(row)
         return
     children = [] if _children_repeat_name(node) else node.children
+    if _is_text_run(node, children):
+        # A run of text and links: one line, as the page shows it.
+        line = _join([*strings, *(_inline_text(child) for child in children)])
+        if line:
+            if node.role == "heading":
+                level = _LEVEL_RE.search(node.attrs)
+                line = "#" * int(level.group(1) if level else 2) + " " + line
+            elif node.role == "listitem":
+                line = "- " + line
+            lines.append(line)
+        return
     if strings:
         line = " ".join(strings)
         if node.role == "heading":

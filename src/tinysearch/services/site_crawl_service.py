@@ -125,6 +125,25 @@ def _strip_interaction_markers(snapshot: str) -> str:
     return _ARIA_REF_OR_CURSOR_RE.sub("", snapshot)
 
 
+# How many times a page that moves on to another document while it is being
+# read (a redirect run by its own script) is waited for and read again.
+_READ_RETRIES = 2
+_READ_RETRY_WAIT_MS = 5000
+
+
+async def _read_settled_page(page: Any) -> tuple[str, str]:
+    """The page's HTML and reading text, once it stays on one document long enough to read."""
+    for _ in range(_READ_RETRIES):
+        try:
+            return await page.content(), await _accessibility_text(page)
+        except Exception as exc:  # noqa: BLE001 - Playwright raises its own Error type
+            if "navigating" not in str(exc):
+                raise
+            with suppress(Exception):
+                await page.wait_for_load_state("load", timeout=_READ_RETRY_WAIT_MS)
+    return await page.content(), await _accessibility_text(page)
+
+
 async def _accessibility_text(page: Any) -> str:
     """Return the page's accessibility text as plain reading text, with visible-text fallback."""
     body = page.locator("body")
@@ -476,8 +495,7 @@ class DirectPlaywrightCrawler:
             if fallback:
                 response = await settle_refused(page, response)
             await self._settle(page)
-            html = await page.content()
-            text = await _accessibility_text(page)
+            html, text = await _read_settled_page(page)
             try:
                 title = await page.title()
             except Exception:
@@ -634,11 +652,30 @@ def _extract_pdf_text(data: bytes) -> str:
         tmp.seek(0)
         reader = PdfReader(tmp)
         pages: list[str] = []
+        try:
+            title = str((reader.metadata.title if reader.metadata else None) or "").strip()
+        except Exception:
+            title = ""
+        if _is_real_title(title):
+            pages.append(f"# {title}")
         for idx, page in enumerate(reader.pages, start=1):
             text = (page.extract_text() or "").strip()
             if text:
                 pages.append(f"## Page {idx}\n\n{text}")
         return "\n\n".join(pages).strip()
+
+
+# A title field that holds the name of the file the document was made from
+# ("report_final.indd", "Microsoft Word - notes.docx") or an editor's default.
+_FILE_NAME_TITLE_RE = re.compile(
+    r"\.(?:docx?|pdf|indd|qxd|qxp|tex|rtf|odt|pages|pptx?|key|txt|html?)$", re.IGNORECASE
+)
+_DEFAULT_TITLES = frozenset({"untitled", "untitled document", "document", "title", "slide 1"})
+
+
+def _is_real_title(title: str) -> bool:
+    """Whether a document's title field names the document, not its source file."""
+    return bool(title) and not _FILE_NAME_TITLE_RE.search(title) and title.casefold() not in _DEFAULT_TITLES
 
 
 def _extract_docx_text(data: bytes) -> str:
@@ -647,6 +684,9 @@ def _extract_docx_text(data: bytes) -> str:
         tmp.seek(0)
         document = Document(tmp)
         parts: list[str] = []
+        title = str(document.core_properties.title or "").strip()
+        if _is_real_title(title):
+            parts.append(f"# {title}")
         for paragraph in document.paragraphs:
             text = paragraph.text.strip()
             if text:
@@ -657,6 +697,30 @@ def _extract_docx_text(data: bytes) -> str:
                 if cells:
                     parts.append(" | ".join(cells))
         return "\n\n".join(parts).strip()
+
+
+_DOCUMENT_TITLE_MAX_CHARS = 160
+
+
+def document_title(text: str) -> str:
+    """A document's title: its own, set as a leading ``# `` line, or its first line of text.
+
+    A first line that wraps onto the next carries on while the next line starts
+    in lowercase, so "Measuring short-form factuality in" / "large language
+    models" reads as one title and the author line after it does not join.
+    """
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    for index, line in enumerate(lines):
+        if not line or line.startswith("## Page "):
+            continue
+        if line.startswith("# "):
+            return line[2:].strip()[:_DOCUMENT_TITLE_MAX_CHARS]
+        for following in lines[index + 1:]:
+            if not following[:1].islower() or len(line) >= _DOCUMENT_TITLE_MAX_CHARS:
+                break
+            line = f"{line} {following}"
+        return line[:_DOCUMENT_TITLE_MAX_CHARS]
+    return ""
 
 
 def document_type(url: str, content_type: str, data: bytes) -> str | None:

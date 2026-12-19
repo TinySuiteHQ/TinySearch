@@ -1,0 +1,3003 @@
+{
+  "benchmark": "page-sweep",
+  "generated_at": "2026-12-19T13:05:48Z",
+  "settings": {
+    "pages": "/Users/marcellmagda/Projects/TinySearch/benchmarks/results/simpleqa.latest.json",
+    "limit": null,
+    "browser": true
+  },
+  "totals": {
+    "pages": 135,
+    "read": 105,
+    "errors": {
+      "FetchUnavailableError (HTTP 403)": 29,
+      "FetchUnavailableError (HTTP 429)": 1
+    },
+    "empty_titles": 4,
+    "lines": 11027,
+    "short_lines": 6679,
+    "stray_punctuation": 171,
+    "tokens": 246240,
+    "browser_pages": 135,
+    "browser_opened": 134,
+    "browser_errors": {
+      "BrowserToolError": 1
+    },
+    "headings": 528,
+    "unnamed_headings": 0,
+    "scroll_errors": 0,
+    "scroll_moved": 97
+  },
+  "pages": [
+    {
+      "url": "https://www.cnbctv18.com/politics/lok-sabha-2019-election-results-mehbooba-mufti-of-jammu-and-kashmir-pdp-trails-in-anantnag-3429901.htm",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 231,
+        "short_lines": 190,
+        "stray_punctuation": 0,
+        "tokens": 1410,
+        "seconds": 2.9
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.6,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.telegraphindia.com/india/lok-sabha-elections-2019-mehbooba-concedes-defeat-from-anantnag/cid/1691081",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 0.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://scroll.in/latest/924492/mehbooba-mufti-concedes-defeat-in-anantnag-says-congress-should-get-an-amit-shah",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 102,
+        "short_lines": 51,
+        "stray_punctuation": 0,
+        "tokens": 1698,
+        "seconds": 3.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Jensen_Interceptor_(1950)",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 86,
+        "short_lines": 64,
+        "stray_punctuation": 2,
+        "tokens": 1854,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.3,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Jensen_Interceptor",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 82,
+        "short_lines": 41,
+        "stray_punctuation": 1,
+        "tokens": 4000,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 3,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.carwhere.com/marques/jensen/interceptor",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 108,
+        "short_lines": 92,
+        "stray_punctuation": 0,
+        "tokens": 615,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 9,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Tanzan_Ishibashi",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 82,
+        "short_lines": 48,
+        "stray_punctuation": 3,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Japan",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 72,
+        "short_lines": 52,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.3,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://simple.wikipedia.org/wiki/Tanzan_Ishibashi",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 79,
+        "short_lines": 66,
+        "stray_punctuation": 2,
+        "tokens": 1204,
+        "seconds": 0.9
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 3,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Yoido_Full_Gospel_Church",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 81,
+        "short_lines": 40,
+        "stray_punctuation": 1,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 3,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/David_Yonggi_Cho",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 145,
+        "short_lines": 101,
+        "stray_punctuation": 4,
+        "tokens": 3674,
+        "seconds": 1.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://wrldrels.org/2026/02/10/23864/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 45,
+        "short_lines": 4,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 3.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.6,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Riemann_Prize",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 76,
+        "short_lines": 65,
+        "stray_punctuation": 1,
+        "tokens": 736,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Terence_Tao",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 73,
+        "short_lines": 38,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.3,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.rism.it/news/riemann-prize-2019",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 69,
+        "short_lines": 35,
+        "stray_punctuation": 3,
+        "tokens": 1101,
+        "seconds": 2.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.0,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Eddie_Marsan",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 53,
+        "short_lines": 39,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://ffrf.org/publications/day/eddie-marsan/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://humanists.uk/about/our-people/patrons/eddie-marsan/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Rosie_Perez",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 64,
+        "short_lines": 36,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.puertorico.com/people/rosie-perez",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 163,
+        "short_lines": 91,
+        "stray_punctuation": 0,
+        "tokens": 2274,
+        "seconds": 3.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 13,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.tvinsider.com/people/rosie-perez/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.gps.gov/selective-availability",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 42,
+        "short_lines": 18,
+        "stray_punctuation": 0,
+        "tokens": 450,
+        "seconds": 2.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 15,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://clintonwhitehouse4.archives.gov/WH/New/html/20000501_2.html",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 1,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 1328,
+        "seconds": 2.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.7,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://space.commerce.gov/selective-availability-feature-eliminated-from-gps-iii-satellites/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 327,
+        "short_lines": 276,
+        "stray_punctuation": 0,
+        "tokens": 2346,
+        "seconds": 2.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 2.5,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Leslie_Fox_Prize_for_Numerical_Analysis",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 134,
+        "short_lines": 66,
+        "stray_punctuation": 1,
+        "tokens": 2795,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://people.maths.ox.ac.uk/wathen/fox/prize.php",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": true,
+        "lines": 1,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 2074,
+        "seconds": 0.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://people.maths.ox.ac.uk/wathen/fox/winners.php",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": true,
+        "lines": 1,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 0.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://vgmdb.net/album/27600",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.discogs.com/release/6131302-Zuntata-Groove-Coaster-Original-Soundtrack",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://music.apple.com/us/album/groove-coaster-original-soundtrack/917608020",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 762,
+        "short_lines": 592,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 3.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.2,
+        "headings": 3,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Siri",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 135,
+        "short_lines": 67,
+        "stray_punctuation": 11,
+        "tokens": 4000,
+        "seconds": 1.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.techtarget.com/searchmobilecomputing/definition/Siri",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 168,
+        "short_lines": 67,
+        "stray_punctuation": 0,
+        "tokens": 3017,
+        "seconds": 3.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 9,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://machinelearning.apple.com/research/personalized-hey-siri",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 69,
+        "short_lines": 21,
+        "stray_punctuation": 2,
+        "tokens": 4000,
+        "seconds": 1.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.0,
+        "headings": 8,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://horizon.fandom.com/wiki/HADES",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.reddit.com/r/horizon/comments/60smia/question_about_zero_dawn_spoilers_in_comments/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 8,
+        "short_lines": 5,
+        "stray_punctuation": 0,
+        "tokens": 66,
+        "seconds": 2.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.5,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.reddit.com/r/horizon/comments/bkrf7z/can_someone_explain_the_story_to_me_please/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 8,
+        "short_lines": 5,
+        "stray_punctuation": 0,
+        "tokens": 66,
+        "seconds": 2.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.5,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Jon_Kleinberg",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 60,
+        "short_lines": 33,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.usna.edu/CS/_files/documents/16MichelsonLecture.pdf",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 121,
+        "short_lines": 14,
+        "stray_punctuation": 0,
+        "tokens": 1602,
+        "seconds": 1.7
+      },
+      "browser": {
+        "ok": false,
+        "error": "BrowserToolError",
+        "seconds": 0.5,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://newtonpedia.com/en/p/jon-kleinberg.html",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 101,
+        "short_lines": 59,
+        "stray_punctuation": 0,
+        "tokens": 1815,
+        "seconds": 0.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.3,
+        "headings": 12,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.calcuseum.com/scrapbook/BONUS/10132/1.htm",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 1,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 679,
+        "seconds": 1.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.accio.com/plp/toshina-bc-1411-display-specifications",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 446,
+        "short_lines": 274,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 3.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 3,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.oldcalculatormuseum.com/s-toshbc1411.html",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 3,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 530,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Bil_Keane",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 172,
+        "short_lines": 50,
+        "stray_punctuation": 2,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.liquisearch.com/bil_keane/awards",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 10,
+        "short_lines": 5,
+        "stray_punctuation": 0,
+        "tokens": 217,
+        "seconds": 2.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.5,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.archbalt.org/bil-keane-creator-of-family-circus-comic-strip-dies-at-age-89/?print=print",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 16,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 984,
+        "seconds": 4.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.6,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_uniform_polyhedra",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 59,
+        "short_lines": 32,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://mathworld.wolfram.com/UniformPolyhedron.html",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 37,
+        "short_lines": 28,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 2.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 4.8,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies//Badoureau/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 135,
+        "short_lines": 65,
+        "stray_punctuation": 15,
+        "tokens": 4000,
+        "seconds": 1.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://listofdeaths.fandom.com/wiki/Daryl_Garrs",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.9
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://listofdeaths.fandom.com/wiki/Happy_Valley",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.0,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.goodto.com/entertainment/why-did-alison-kill-son-happy-valley",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 152,
+        "short_lines": 68,
+        "stray_punctuation": 0,
+        "tokens": 2360,
+        "seconds": 3.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.7,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.state.gov/reports/country-reports-on-terrorism-2019/eritrea/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.9,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.voanews.com/a/us-removing-eritrea-from-counterterror-non-cooperation-list/4935716.html",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 35,
+        "short_lines": 21,
+        "stray_punctuation": 0,
+        "tokens": 455,
+        "seconds": 2.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://apnews.com/general-news-3a8cd4480d92477ca328d8da2c51535a",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Murder_of_Moriah_Wilson",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 66,
+        "short_lines": 36,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.kxan.com/news/local/austin/timeline-ahead-of-kaitlin-armstrongs-trial-a-look-back-at-pro-cyclist-murder-case/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.kxan.com/news/local/austin/timeline-what-we-know-so-far-about-pro-cyclist-murder-investigation/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.ecr.co.za/news/entertainment/popular-cookbook-author-fatima-sydow-passes-away-50/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 137,
+        "short_lines": 77,
+        "stray_punctuation": 0,
+        "tokens": 1694,
+        "seconds": 3.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.0,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.sanews.gov.za/south-africa/mec-marais-mourns-death-celebrity-cook-fatima-sydow",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 72,
+        "short_lines": 31,
+        "stray_punctuation": 0,
+        "tokens": 1337,
+        "seconds": 3.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 2.8,
+        "headings": 14,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://taste.co.za/a-huge-loss-to-sas-food-industry-taste-remembers-fatima-sydow/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 67,
+        "short_lines": 34,
+        "stray_punctuation": 0,
+        "tokens": 1507,
+        "seconds": 3.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 2.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Gibson–Fawcett_Award",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 91,
+        "short_lines": 69,
+        "stray_punctuation": 1,
+        "tokens": 2972,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.scribd.com/document/816920275/Rachel-O-Reilly",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 515,
+        "short_lines": 263,
+        "stray_punctuation": 37,
+        "tokens": 4000,
+        "seconds": 3.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.3,
+        "headings": 10,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.wikiwand.com/en/Gibson–Fawcett_Award",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Edith_Nawakwi",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 59,
+        "short_lines": 33,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.zambiamonitor.com/troubled-nawakwi-first-female-finance-minister-dies-here-are-10-things-to-remember-about-her/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 138,
+        "short_lines": 101,
+        "stray_punctuation": 0,
+        "tokens": 1378,
+        "seconds": 3.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 2.0,
+        "headings": 10,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.lusakatimes.com/2025/04/07/fdd-president-hon-edith-zewelani-nawakwi-dies-at-66/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/1906_Bodmin_by-election",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 102,
+        "short_lines": 79,
+        "stray_punctuation": 2,
+        "tokens": 1226,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 8,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Freeman_Freeman-Thomas,_1st_Marquess_of_Willingdon",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 70,
+        "short_lines": 37,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://paperspast.natlib.govt.nz/newspapers/NZH19060727.2.71",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": true,
+        "lines": 1,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 23,
+        "seconds": 2.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.3,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Phyllis_Diller",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 77,
+        "short_lines": 39,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 3,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.si.edu/object/miss-fun-fishing-1973-trophy-awarded-phyllis-diller:nmah_1247690",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.americanhistory.si.edu/collections/search/object/nmah_1247690",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Bakshi_Ghulam_Mohammad",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 80,
+        "short_lines": 45,
+        "stray_punctuation": 3,
+        "tokens": 4000,
+        "seconds": 1.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://kashmirnetwork.com/bgm/life.htm",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 1114,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.6,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://grokipedia.com/page/Bakshi_Ghulam_Mohammad",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 309,
+        "short_lines": 163,
+        "stray_punctuation": 21,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Junya_Watanabe",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 109,
+        "short_lines": 71,
+        "stray_punctuation": 1,
+        "tokens": 2214,
+        "seconds": 1.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://antidotestyle.com/blogs/anti-mag/junya-watanabe-story-behind-the-style",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 88,
+        "short_lines": 70,
+        "stray_punctuation": 0,
+        "tokens": 1090,
+        "seconds": 3.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.6,
+        "headings": 13,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.highsnobiety.com/tag/junya-watanabe/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 259,
+        "short_lines": 206,
+        "stray_punctuation": 17,
+        "tokens": 2238,
+        "seconds": 2.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 25,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Hong_Joon-pyo",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 92,
+        "short_lines": 57,
+        "stray_punctuation": 3,
+        "tokens": 4000,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/People_Power_Party",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 74,
+        "short_lines": 38,
+        "stray_punctuation": 2,
+        "tokens": 4000,
+        "seconds": 1.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.6,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.yna.co.kr/view/AEN20210624007000315",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 205,
+        "short_lines": 126,
+        "stray_punctuation": 0,
+        "tokens": 1788,
+        "seconds": 8.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 5.3,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Ignaz_Alberti",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 113,
+        "short_lines": 71,
+        "stray_punctuation": 2,
+        "tokens": 1732,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.geschichtewiki.wien.gv.at/Ignaz_Alberti",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 54,
+        "short_lines": 39,
+        "stray_punctuation": 1,
+        "tokens": 915,
+        "seconds": 1.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://austria-forum.org/af/AustriaWiki/Ignaz_Alberti",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 78,
+        "short_lines": 44,
+        "stray_punctuation": 0,
+        "tokens": 1487,
+        "seconds": 1.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.3,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_River_Monsters_episodes",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 34,
+        "short_lines": 30,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://river-monsters.fandom.com/wiki/Cold_Blooded_Horror",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://river-monsters.fandom.com/wiki/Giant_Japanese_Salamander",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.0,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Dolores,_Abra",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 111,
+        "short_lines": 78,
+        "stray_punctuation": 2,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://philippines123.com/wiki/Dolores_Abra",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 95,
+        "short_lines": 51,
+        "stray_punctuation": 0,
+        "tokens": 3923,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://elgu-dolores-abra-news.e.gov.ph/about",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 29,
+        "short_lines": 17,
+        "stray_punctuation": 0,
+        "tokens": 780,
+        "seconds": 2.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Penny_Crane_Award_for_Distinguished_Service",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 114,
+        "short_lines": 90,
+        "stray_punctuation": 4,
+        "tokens": 1326,
+        "seconds": 1.2
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://siguccs.org/wp/siguccs-announces-2014-award-recipients/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 69,
+        "short_lines": 53,
+        "stray_punctuation": 0,
+        "tokens": 866,
+        "seconds": 2.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.8,
+        "headings": 8,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://siguccs.org/wp/category/awards/page/2/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 67,
+        "short_lines": 54,
+        "stray_punctuation": 0,
+        "tokens": 732,
+        "seconds": 2.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 7,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Game_Network",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 117,
+        "short_lines": 75,
+        "stray_punctuation": 6,
+        "tokens": 2607,
+        "seconds": 1.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.proquest.com/docview/197280261",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 46,
+        "short_lines": 32,
+        "stray_punctuation": 2,
+        "tokens": 343,
+        "seconds": 2.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.6,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.wikiwand.com/en/Game_Network",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 0.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Legal_system_of_Saudi_Arabia",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 68,
+        "short_lines": 33,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 2.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.thenationalnews.com/world/mena/saudi-to-codify-sharia-for-clarity-1.518063",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 311,
+        "short_lines": 224,
+        "stray_punctuation": 0,
+        "tokens": 3354,
+        "seconds": 2.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.6,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://agsi.org/analysis/vision-2030-has-transformed-saudi-arabias-legal-and-judicial-systems/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 160,
+        "short_lines": 85,
+        "stray_punctuation": 0,
+        "tokens": 2815,
+        "seconds": 1.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 7,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1980525",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.6,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://asean.org/asean-india-collaboration-fosters-grassroots-innovation-at-aigif-2023/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 52,
+        "short_lines": 39,
+        "stray_punctuation": 0,
+        "tokens": 797,
+        "seconds": 2.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 4.3,
+        "headings": 9,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1982421",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.7,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.bbc.com/news/world-67578559",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 191,
+        "short_lines": 107,
+        "stray_punctuation": 0,
+        "tokens": 2677,
+        "seconds": 1.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 16,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.bbc.com/news/av/world-67578560",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 168,
+        "short_lines": 85,
+        "stray_punctuation": 0,
+        "tokens": 2351,
+        "seconds": 1.9
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 21,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://news.cgtn.com/news/2023-11-30/Kayaker-Serrasolses-completes-biggest-descent-of-glacial-waterfall-1p9DitUHEAw/p.html",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 165,
+        "short_lines": 133,
+        "stray_punctuation": 0,
+        "tokens": 1173,
+        "seconds": 3.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.1,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/National_Fascist_Party",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 77,
+        "short_lines": 39,
+        "stray_punctuation": 1,
+        "tokens": 4000,
+        "seconds": 1.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/March_on_Rome",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 116,
+        "short_lines": 66,
+        "stray_punctuation": 9,
+        "tokens": 4000,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 3,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.nationalgeographic.com/history/article/benito-mussolini-rise-of-fascism-in-italy",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 115,
+        "short_lines": 23,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 3.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.5,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Süleymaniye_Mosque",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 80,
+        "short_lines": 40,
+        "stray_punctuation": 2,
+        "tokens": 4000,
+        "seconds": 1.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.3,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://hum54-15.omeka.fas.harvard.edu/exhibits/show/suleymaniye/deterioration",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 43,
+        "short_lines": 28,
+        "stray_punctuation": 0,
+        "tokens": 616,
+        "seconds": 1.9
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 1.4,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.ancient-history-sites.com/sites/suleymaniye-mosque/",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 0.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.guinnessworldrecords.com/news/2016/5/medical-students-in-bulgaria-break-record-for-largest-human-dna-helix-427372",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 149,
+        "short_lines": 105,
+        "stray_punctuation": 0,
+        "tokens": 1283,
+        "seconds": 2.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 10,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.mu-varna.bg/EN/Pages/rekord-mu-varna.aspx",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 71,
+        "short_lines": 54,
+        "stray_punctuation": 0,
+        "tokens": 868,
+        "seconds": 2.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 2.7,
+        "headings": 2,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.novinite.com/articles/174184/Bulgaria's+Varna+Sets+Guinness+World+Record+for+Largest+Human+DNA+Helix",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 0.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://outlast.fandom.com/wiki/Frank_Manera",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=239515607",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 429)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.8
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.9,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://the-dead-meat.fandom.com/wiki/Frank_Manera",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Isaac_Julien",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 123,
+        "short_lines": 58,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 1.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.isaacjulien.com/projects/33/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 1,
+        "short_lines": 1,
+        "stray_punctuation": 0,
+        "tokens": 5,
+        "seconds": 1.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.themoviedb.org/movie/1167575-lost-boundaries",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 95,
+        "short_lines": 78,
+        "stray_punctuation": 0,
+        "tokens": 644,
+        "seconds": 1.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.5,
+        "headings": 13,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Yohji_Yamamoto",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 110,
+        "short_lines": 46,
+        "stray_punctuation": 2,
+        "tokens": 4000,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://fashiongtonpost.com/yohji-yamamoto/",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 74,
+        "short_lines": 44,
+        "stray_punctuation": 0,
+        "tokens": 1412,
+        "seconds": 4.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 3.5,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://asia.nikkei.com/spotlight/my-personal-history/yohji-yamamoto/mother-s-dressmaking-shop-in-the-ruins-of-the-war-yohji-yamamoto-2",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 83,
+        "short_lines": 53,
+        "stray_punctuation": 0,
+        "tokens": 1121,
+        "seconds": 3.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.2,
+        "headings": 16,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://aefestival.gr/festival_events/agamemnon/?lang=en",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 110,
+        "short_lines": 70,
+        "stray_punctuation": 0,
+        "tokens": 1591,
+        "seconds": 3.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.7,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.thisisathens.org/events/agamemnon-athens-epidaurus-festival-2022",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 40,
+        "short_lines": 28,
+        "stray_punctuation": 0,
+        "tokens": 442,
+        "seconds": 2.3
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://artsandculture.google.com/asset/agamemnon-by-aeschylus-residenztheater-ulrich-rasche-director/qAHpr0CtZm7tQA?hl=en",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 44,
+        "short_lines": 27,
+        "stray_punctuation": 0,
+        "tokens": 749,
+        "seconds": 2.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.4,
+        "headings": 4,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.discogs.com/release/28340392-Falcom-Sound-Team-jdk-The-Legend-Of-Heroes-Sen-No-Kiseki-IV-The-End-Of-Saga-Original-Soundtrack-英",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 2.6
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "http://falcomcdcatalog.jeremyevans.net/album/304",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 77,
+        "short_lines": 48,
+        "stray_punctuation": 0,
+        "tokens": 532,
+        "seconds": 1.4
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.9,
+        "headings": 5,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.discogs.com/sell/release/28340392",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.5
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Henri_d'Angoulême",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 101,
+        "short_lines": 71,
+        "stray_punctuation": 1,
+        "tokens": 2197,
+        "seconds": 1.1
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 6,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://www.geni.com/people/Henri-d-Angoulême-Baron-de-Fontette/6000000000905010305",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": true,
+        "lines": 1,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 23,
+        "seconds": 2.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://grokipedia.com/page/Henri_d'Angoulême",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 132,
+        "short_lines": 39,
+        "stray_punctuation": 4,
+        "tokens": 4000,
+        "seconds": 1.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.8,
+        "headings": 8,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://sermons-online.org/author/1074-bennyhinn",
+      "scrape": {
+        "ok": false,
+        "error": "FetchUnavailableError (HTTP 403)",
+        "title_empty": false,
+        "lines": 0,
+        "short_lines": 0,
+        "stray_punctuation": 0,
+        "tokens": 0,
+        "seconds": 1.9
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 0,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": false
+      }
+    },
+    {
+      "url": "https://www.factsnippet.com/site/facts-about-benny-hinn.html",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 61,
+        "short_lines": 9,
+        "stray_punctuation": 0,
+        "tokens": 948,
+        "seconds": 2.0
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.7,
+        "headings": 1,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    },
+    {
+      "url": "https://alchetron.com/Benny-Hinn",
+      "scrape": {
+        "ok": true,
+        "error": "",
+        "title_empty": false,
+        "lines": 56,
+        "short_lines": 18,
+        "stray_punctuation": 0,
+        "tokens": 4000,
+        "seconds": 0.7
+      },
+      "browser": {
+        "ok": true,
+        "error": "",
+        "seconds": 0.1,
+        "headings": 8,
+        "unnamed_headings": 0,
+        "scroll_error": "",
+        "scroll_moved": true
+      }
+    }
+  ]
+}

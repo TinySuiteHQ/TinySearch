@@ -47,6 +47,7 @@ from tinysearch.services.fallback_fetcher_service import (
 )
 from tinysearch.services.fetch_escalation import page_needs_next_step, page_status
 from tinysearch.services.site_crawl_service import (
+    document_title,
     extract_document_text,
     fetch_html_for_query,
     is_document_url,
@@ -380,7 +381,7 @@ async def run_scrape_pipeline(
         content = decode_tokens(selected_tokens, tokenizer_name)
         if not content.strip():
             raise EmptyContentError(f"no content fit the max_tokens budget for {final_url}")
-        title = "" if is_document else extract_title(crawl_metadata, html)
+        title = document_title(markdown) if is_document else extract_title(crawl_metadata, html)
         metadata: dict[str, str | None] | None
         if not include_metadata:
             metadata = None
@@ -487,7 +488,7 @@ async def run_scrape_pipeline(
     if not selected:
         raise EmptyContentError(f"no chunk fit the max_tokens budget for {final_url}")
 
-    title = "" if is_document else extract_title(crawl_metadata, html)
+    title = document_title(markdown) if is_document else extract_title(crawl_metadata, html)
     metadata: dict[str, str | None] | None
     if not include_metadata:
         metadata = None
