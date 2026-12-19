@@ -280,3 +280,47 @@ class InlineRunTests(unittest.TestCase):
         )
         self.assertEqual(clean_snapshot(snapshot), "- First block\nSecond block")
 
+
+    def test_a_span_inside_a_paragraph_stays_in_the_line(self) -> None:
+        snapshot = (
+            "- paragraph:\n"
+            "  - text: Terence Tao (Chinese:\n"
+            "  - generic: 陶哲軒\n"
+            "  - text: ; born 1975) works on\n"
+            '  - link "combinatorics":\n'
+            "    - /url: /wiki/Combinatorics\n"
+            "  - text: .\n"
+        )
+        self.assertEqual(
+            clean_snapshot(snapshot),
+            "Terence Tao (Chinese: 陶哲軒; born 1975) works on combinatorics.",
+        )
+
+    def test_a_container_with_its_own_text_between_links_reads_as_one_line(self) -> None:
+        snapshot = (
+            "- generic:\n"
+            "  - text: Not to be confused with\n"
+            '  - link "Bloom (shader effect)":\n'
+            "    - /url: /wiki/Bloom_(shader_effect)\n"
+            "  - text: .\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Not to be confused with Bloom (shader effect).")
+
+    def test_a_container_of_links_alone_keeps_one_line_per_link(self) -> None:
+        snapshot = (
+            "- generic:\n"
+            '  - link "Home":\n'
+            "    - /url: /\n"
+            '  - link "About":\n'
+            "    - /url: /about\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Home\nAbout")
+
+    def test_a_container_of_spans_keeps_one_line_per_span(self) -> None:
+        snapshot = (
+            "- generic:\n"
+            "  - text: Intro\n"
+            "  - generic: First block\n"
+            "  - generic: Second block\n"
+        )
+        self.assertEqual(clean_snapshot(snapshot), "Intro\nFirst block\nSecond block")

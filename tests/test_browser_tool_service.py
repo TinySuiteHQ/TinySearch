@@ -953,3 +953,34 @@ class McpAdapterOwnershipTests(unittest.IsolatedAsyncioTestCase):
         from tinysearch.servers import mcp_server
 
         self.assertIsNone(mcp_server._client_connection())
+
+
+class PageMovesOnTests(unittest.IsolatedAsyncioTestCase):
+    async def test_a_url_that_downloads_a_file_points_to_scrape_urls(self) -> None:
+        from tinysearch.services.browser_tool_service import BrowserToolError, _goto
+
+        class Page:
+            async def goto(self, url: str, wait_until: str) -> None:
+                raise RuntimeError("Page.goto: Download is starting")
+
+        with self.assertRaisesRegex(BrowserToolError, "file to download, not a page; scrape_urls"):
+            await _goto(Page(), "https://example.com/report.pdf")
+
+    async def test_a_page_that_moves_on_mid_scroll_ends_the_scroll(self) -> None:
+        from tinysearch.services.browser_tool_service import _scroll_position
+
+        class Page:
+            async def evaluate(self, expression: str) -> None:
+                raise RuntimeError("Page.evaluate: Execution context was destroyed, most likely because of a navigation")
+
+        self.assertIsNone(await _scroll_position(Page()))
+
+    async def test_other_scroll_errors_are_reported(self) -> None:
+        from tinysearch.services.browser_tool_service import _scroll_position
+
+        class Page:
+            async def evaluate(self, expression: str) -> None:
+                raise RuntimeError("Target closed")
+
+        with self.assertRaises(RuntimeError):
+            await _scroll_position(Page())

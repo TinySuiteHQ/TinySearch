@@ -161,6 +161,14 @@ if __name__ == "__main__":
 
 
 class DocumentTitleTests(unittest.TestCase):
+    def test_a_title_field_naming_the_source_file_is_not_a_title(self) -> None:
+        from tinysearch.services.site_crawl_service import _is_real_title
+
+        for title in ("16MichelsonLectureFinal.indd", "Microsoft Word - notes.docx", "report.pdf", "Untitled", ""):
+            self.assertFalse(_is_real_title(title), title)
+        for title in ("Annual report 2026", "Measuring short-form factuality", "Python 3.12", "Node.js"):
+            self.assertTrue(_is_real_title(title), title)
+
     def test_a_title_line_wins(self) -> None:
         from tinysearch.services.site_crawl_service import document_title
 
@@ -192,3 +200,43 @@ class DocumentTitleTests(unittest.TestCase):
 
         self.assertEqual(len(document_title("word " * 100)), 160)
 
+
+
+class ReadSettledPageTests(unittest.IsolatedAsyncioTestCase):
+    async def test_a_page_that_redirects_while_being_read_is_read_again(self) -> None:
+        from tinysearch.services.site_crawl_service import _read_settled_page
+
+        class Page:
+            def __init__(self) -> None:
+                self.reads = 0
+                self.waits = 0
+
+            async def content(self) -> str:
+                self.reads += 1
+                if self.reads == 1:
+                    raise RuntimeError("Page.content: Unable to retrieve content because the page is navigating")
+                return "<p>Arrived</p>"
+
+            async def wait_for_load_state(self, state: str, timeout: float) -> None:
+                self.waits += 1
+
+            def locator(self, selector: str):
+                class Body:
+                    async def aria_snapshot(self, mode: str) -> str:
+                        return "- paragraph: Arrived"
+
+                return Body()
+
+        page = Page()
+        html, text = await _read_settled_page(page)
+        self.assertEqual((html, text, page.waits), ("<p>Arrived</p>", "Arrived", 1))
+
+    async def test_other_read_errors_are_not_retried(self) -> None:
+        from tinysearch.services.site_crawl_service import _read_settled_page
+
+        class Page:
+            async def content(self) -> str:
+                raise RuntimeError("Target closed")
+
+        with self.assertRaises(RuntimeError):
+            await _read_settled_page(Page())

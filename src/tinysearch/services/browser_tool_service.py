@@ -284,6 +284,28 @@ def _screens(count: float) -> str:
     return f"about {rounded} screen{'s' if rounded != 1 else ''}"
 
 
+async def _goto(page: Any, url: str) -> Any:
+    """Open `url` in `page`; a URL that downloads a file says so plainly."""
+    try:
+        return await page.goto(url, wait_until="domcontentloaded")
+    except Exception as exc:
+        if "Download is starting" in str(exc):
+            raise BrowserToolError(
+                f"{url} is a file to download, not a page; scrape_urls reads PDF and Word files"
+            ) from exc
+        raise
+
+
+async def _scroll_position(page: Any) -> Any:
+    """Where the page is scrolled; None when it is moving on to another document."""
+    try:
+        return await page.evaluate(_SCROLL_POSITION)
+    except Exception as exc:
+        if "context was destroyed" in str(exc) or "navigat" in str(exc):
+            return None
+        raise
+
+
 def describe_scroll(top: float, screen: float, total: float) -> str:
     """The header line saying where the view is on the page, in screens.
 
@@ -709,12 +731,12 @@ class BrowserSession:
         # A 403/503 the browser sees is not remembered: a page can answer
         # with one and still load afterwards. Only scrape_urls adds to the
         # shared memory.
-        response = await page.goto(url, wait_until="domcontentloaded")
+        response = await _goto(page, url)
         if refused(response) and not self.on_fallback and self._runtime.has_fallback:
             fallback_page = await self._move_to_fallback()
             if fallback_page is not None:
                 page = fallback_page
-                response = await page.goto(url, wait_until="domcontentloaded")
+                response = await _goto(page, url)
         if self.on_fallback:
             await settle_refused(page, response)
         # A new page: nothing has been pointed at on it yet.
@@ -888,14 +910,24 @@ class BrowserSession:
         return await self._observation(depth, find)
 
     async def _wheel(self, page: Any, delta: float) -> bool:
-        """Scroll by `delta` and wait for it to land; False once the page no longer moves."""
-        before = await page.evaluate(_SCROLL_POSITION)
+        """Scroll by `delta` and wait for it to land; False once the page no longer moves.
+
+        Also False when the page moves on to another document meanwhile (a
+        script redirect): there is nothing left to scroll, and the view
+        returned describes the page it moved to.
+        """
+        before = await _scroll_position(page)
+        if before is None:
+            return False
         await page.mouse.wheel(0, delta)
         waited = 0
         while waited < SCROLL_STEP_TIMEOUT_MS:
             await page.wait_for_timeout(SCROLL_POLL_MS)
             waited += SCROLL_POLL_MS
-            if await page.evaluate(_SCROLL_POSITION) != before:
+            now = await _scroll_position(page)
+            if now is None:
+                return False
+            if now != before:
                 return True
         return False
 
