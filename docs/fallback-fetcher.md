@@ -1,10 +1,12 @@
 # Fallback fetcher
 
-`scrape_urls` reads a page with its own Chromium. Some pages don't come back
-readable that way: the server answers with an error status, or the render holds
-almost no text. By default TinySearch reports those cases and moves on. You can
-also give it a second fetch path: an HTTP service you run, which TinySearch
-asks for the page when its own read falls short.
+`scrape_urls` reads a page in steps: a plain HTTP fetch, the main browser,
+and the fallback browser when one is configured (see
+[how TinySearch reads a page](fetching.md)). Some pages don't come back
+readable that way: the server answers with an error status, or the page holds
+almost no text. By default TinySearch reports those cases and moves on. You
+can also give it a last step: an HTTP service you run, which TinySearch asks
+for the page when the earlier steps fall short.
 
 TinySearch defines the contract below. What runs behind it -- a separate
 rendering service, a hosted fetch API, or anything else that speaks the
@@ -15,8 +17,8 @@ as well as `scrape_urls`, see [fallback-browser.md](fallback-browser.md).
 
 ## When it is used
 
-After its own render, TinySearch asks the fallback fetcher for an HTML page
-when:
+After the browser steps, TinySearch asks the fallback fetcher for an HTML page
+when ([the same rule as every step](fetching.md#when-a-page-needs-the-next-step)):
 
 - the page answered **HTTP 403, 429, or 503** (forbidden, too many requests,
   temporarily unavailable), or
@@ -25,7 +27,7 @@ when:
   accessibility-outline markup around it is not counted. `0` limits this to
   pages with no text at all.
 
-PDF and DOCX URLs never use it. Pages that read normally never use it.
+A page that answered 404 or 410 never uses it. PDF and DOCX URLs never use it. Pages that read normally never use it.
 
 ## What happens next
 

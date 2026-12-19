@@ -1,8 +1,8 @@
 """Optional second fetch path for pages the built-in browser could not read.
 
-When the direct render answers HTTP 403, 429, or 503, or yields no readable
-text, the scrape pipeline can ask an operator-run fetch service for the page
-instead. TinySearch defines the contract; what runs behind it -- a separate
+When the earlier steps of the fetch path leave a page that needs the next
+step (see fetch_escalation), the scrape pipeline can ask an operator-run
+fetch service for the page. TinySearch defines the contract; what runs behind it -- a separate
 rendering service, a hosted fetch API, or anything else that speaks it -- is
 the operator's choice.
 
@@ -20,18 +20,23 @@ from __future__ import annotations
 
 import asyncio
 import json
-import re
 import urllib.error
 import urllib.request
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from tinysearch.services.fetch_escalation import (
+    ESCALATION_STATUSES,
+    page_needs_next_step,
+    page_status,  # noqa: F401 - kept importable from here
+    visible_word_count,  # noqa: F401 - kept importable from here
+)
 from tinysearch.services.site_crawl_service import render_html_text
 
 
-# Forbidden, too many requests, temporarily unavailable: answers where a second
-# fetch path can still return the page, unlike "not found" or "gone".
-FALLBACK_TRIGGER_STATUSES = frozenset({403, 429, 503})
+# The statuses and the rule moved to fetch_escalation; these names stay for callers.
+FALLBACK_TRIGGER_STATUSES = ESCALATION_STATUSES
+page_needs_fallback = page_needs_next_step
 
 # A rendered page is a few MB at most; anything far beyond that is not one.
 _MAX_FALLBACK_RESPONSE_BYTES = 20 * 1024 * 1024
@@ -43,46 +48,6 @@ FallbackFetchFn = Callable[..., Awaitable[dict[str, Any]]]
 
 class FallbackFetchError(Exception):
     """The fallback fetch service could not supply the page."""
-
-
-def page_status(page: dict[str, Any]) -> int | None:
-    metadata = page.get("metadata") or {}
-    try:
-        return int(metadata.get("status"))
-    except (TypeError, ValueError):
-        return None
-
-
-# Page text is an accessibility outline ("- heading "Title" [level=1]",
-# "- paragraph: text", "- /url: /path"). Its role prefixes, attribute markers,
-# and property lines are structure, not words a reader sees.
-_OUTLINE_PROPERTY_LINE_RE = re.compile(r"^\s*-\s+/\w+:.*$", re.MULTILINE)
-_OUTLINE_ROLE_PREFIX_RE = re.compile(r"^\s*-\s+[a-z]+\b:?", re.MULTILINE)
-_OUTLINE_ATTRIBUTE_RE = re.compile(r"\[[a-z-]+(?:=[^\]]*)?\]")
-_WORD_RE = re.compile(r"[^\W_]+")
-
-
-def visible_word_count(text: str) -> int:
-    """Count the words a reader would see, ignoring outline markup."""
-    text = _OUTLINE_PROPERTY_LINE_RE.sub(" ", text)
-    text = _OUTLINE_ROLE_PREFIX_RE.sub(" ", text)
-    text = _OUTLINE_ATTRIBUTE_RE.sub(" ", text)
-    return len(_WORD_RE.findall(text))
-
-
-def page_needs_fallback(page: dict[str, Any], *, min_words: int = 0) -> bool:
-    """True when the page answered a trigger status or has too little text.
-
-    `min_words` = 0 accepts any non-empty page; a positive value also treats
-    pages with fewer visible words as unreadable (e.g. a short holding page
-    shown before the real content).
-    """
-    if page_status(page) in FALLBACK_TRIGGER_STATUSES:
-        return True
-    text = str(page.get("markdown_raw") or "")
-    if not text.strip():
-        return True
-    return min_words > 0 and visible_word_count(text) < min_words
 
 
 def request_fallback_html(

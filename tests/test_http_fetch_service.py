@@ -403,7 +403,7 @@ class TieredFetchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(plain_response_needs_browser(200, "text/html", html))
 
     async def test_own_browser_skips_the_plain_fetch(self) -> None:
-        crawler = self._crawler(browser_cdp_url="http://127.0.0.1:9222")
+        crawler = self._crawler(browser_url="http://127.0.0.1:9222")
         fetch_plain = self._plain()
         with patch("tinysearch.services.http_fetch_service.fetch_plain", fetch_plain):
             page = await crawler.fetch(url="https://example.com/a")

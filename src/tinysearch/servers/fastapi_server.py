@@ -25,7 +25,8 @@ from tinysearch.telemetry import configure_from_environment, shutdown as shutdow
 # attaches to Playwright, and the fallback fetch service. All are operator
 # decisions made at startup, never over the API.
 _OPERATOR_MANAGED_CONFIG_FIELDS = frozenset({
-    "browser_cdp_url",
+    "browser_url",
+    "browser_cdp_url",  # browser_url's earlier name
     "browser_fallback_url",
     "browser_backend",
     "browser_storage_state_path",
@@ -179,7 +180,7 @@ async def get_config_endpoint() -> dict[str, Any]:
             "***"
             if (
                 key in (
-                    "browser_cdp_url",
+                    "browser_url",
                     "browser_fallback_url",
                     "browser_storage_state_path",
                     "scrape_fallback_fetcher_url",

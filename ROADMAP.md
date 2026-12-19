@@ -83,7 +83,7 @@ Potential future work includes:
 
 - source-aware handling for structured or difficult sources such as code hosts, forums, social platforms, video sites, PDFs, and documentation sites;
 - additional search/browser/model backends where real users require them.
-- a guided sign-in for sites the user chooses (#59). Today an operator can give TinySearch a signed-in browser through `browser_storage_state_path` (a saved cookie file) or `browser_cdp_url` (their own browser), on their own decision and responsibility.
+- a guided sign-in for sites the user chooses (#59). Today an operator can give TinySearch a signed-in browser through `browser_storage_state_path` (a saved cookie file) or `browser_url` (their own browser), on their own decision and responsibility.
 
 These are intentionally not committed roadmap items yet. They should be added only when real usage or evaluation data demonstrates that the core primitives cannot solve the problem cleanly.
 

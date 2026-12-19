@@ -29,7 +29,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "scrape_max_items": 5,
     "scrape_max_concurrent_items": 5,
     "scrape_settle_seconds": 2.5,
-    "scrape_http_first": False,
+    "scrape_http_first": True,
     "scrape_max_tokens": 2000,
     "scrape_max_links": 8,
     "scrape_max_link_tokens": 500,
@@ -67,7 +67,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "ddgs_timeout_seconds": 20.0,
     "ddgs_backend": "auto",
     "browser_backend": "playwright",
-    "browser_cdp_url": "",
+    "browser_url": "",
     "browser_fallback_url": "",
     "browser_storage_state_path": "",
     "browser_snapshot_depth": 0,
@@ -85,6 +85,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
 }
 
 SUPPORTED_BROWSER_BACKENDS = ("off", "playwright")
+
+# Earlier names of settings, still accepted, and readable as attributes of
+# TinySearchConfig.
+LEGACY_ALIASES = {"browser_cdp_url": "browser_url"}
 
 _INT_FIELDS = {
     "search_max_results",
@@ -142,6 +146,11 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
         "crawl_pruning_threshold",
     ):
         config.pop(legacy, None)
+    # browser_cdp_url is browser_url's earlier name; browser_url wins when both are set.
+    for old_name, name in LEGACY_ALIASES.items():
+        old_value = config.pop(old_name, None)
+        if old_value is not None and not str(config.get(name) or "").strip():
+            config[name] = old_value
     for key in _INT_FIELDS:
         config[key] = int(config[key])
     for key in (
@@ -198,7 +207,7 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
         "dense_document_prefix",
         "ddgs_backend",
         "browser_backend",
-        "browser_cdp_url",
+        "browser_url",
         "browser_fallback_url",
         "browser_storage_state_path",
         "browser_proxy_server",
@@ -218,31 +227,15 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
         )
     config["browser_backend"] = browser_backend
 
-    browser_cdp_url = config["browser_cdp_url"].strip()
-    if browser_cdp_url:
-        parsed_cdp_url = urlsplit(browser_cdp_url)
-        if parsed_cdp_url.scheme.lower() not in {"http", "https", "ws", "wss"}:
-            raise ValueError(
-                "tinysearch config browser_cdp_url must use http, https, ws, or wss"
-            )
-        if not parsed_cdp_url.hostname:
-            raise ValueError(
-                "tinysearch config browser_cdp_url must include a hostname"
-            )
-    config["browser_cdp_url"] = browser_cdp_url
+    from tinysearch.services.browser_endpoint import (
+        fallback_browser_endpoint,
+        main_browser_endpoint,
+    )
 
-    browser_fallback_url = config["browser_fallback_url"].strip()
-    if browser_fallback_url:
-        parsed_fallback_url = urlsplit(browser_fallback_url)
-        if parsed_fallback_url.scheme.lower() not in {"ws", "wss"}:
-            raise ValueError(
-                "tinysearch config browser_fallback_url must use ws or wss"
-            )
-        if not parsed_fallback_url.hostname:
-            raise ValueError(
-                "tinysearch config browser_fallback_url must include a hostname"
-            )
-    config["browser_fallback_url"] = browser_fallback_url
+    config["browser_url"] = config["browser_url"].strip()
+    config["browser_fallback_url"] = config["browser_fallback_url"].strip()
+    main_browser_endpoint(config)  # raises ValueError for an address it can't use
+    fallback_browser_endpoint(config)
 
     fallback_fetcher_url = config["scrape_fallback_fetcher_url"].strip()
     if fallback_fetcher_url:
@@ -395,7 +388,7 @@ class TinySearchConfig(Mapping[str, Any]):
 
     def __getattr__(self, key: str) -> Any:
         try:
-            return object.__getattribute__(self, "_values")[key]
+            return object.__getattribute__(self, "_values")[LEGACY_ALIASES.get(key, key)]
         except KeyError as exc:
             raise AttributeError(key) from exc
 

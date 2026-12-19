@@ -65,7 +65,7 @@ async def _ensure_local_bundle_for_config(config: dict[str, Any]) -> None:
 
 
 async def _ensure_browser_bundle(config: Mapping[str, Any]) -> None:
-    if str(config.get("browser_cdp_url") or "").strip():
+    if str(config.get("browser_url") or "").strip():
         return
     from tinysearch.services.browser_bundle_service import ensure_chromium_sync
 

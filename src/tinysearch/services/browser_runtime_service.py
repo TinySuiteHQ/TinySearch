@@ -11,9 +11,15 @@ from collections.abc import Mapping
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
 
 from tinysearch.paths import private_file
+from tinysearch.services.browser_endpoint import (
+    connect,
+    display_endpoint,
+    fallback_browser_endpoint,
+    main_browser_endpoint,
+)
+from tinysearch.services.fetch_escalation import ESCALATION_STATUSES
 
 # Connection.cleanup() (playwright._impl._connection) cancels its internal
 # `_init_task` without awaiting or clearing the reference, so the Task (and
@@ -57,8 +63,10 @@ def _ensure_shutdown_noise_filtered() -> None:
 _SHARED = object()
 
 # Statuses that send a page load to the fallback browser. 404 and 410 never do.
-REFUSED_STATUSES = frozenset({403, 429, 503})
+REFUSED_STATUSES = ESCALATION_STATUSES
 FALLBACK_CONNECT_TIMEOUT_MS = 15_000
+# The main browser at browser_url: Playwright's own default connect timeout.
+MAIN_CONNECT_TIMEOUT_MS = 30_000
 # How long a page in the fallback browser may take to load another document
 # after a first answer with one of those statuses.
 FALLBACK_SETTLE_SECONDS = 15.0
@@ -119,13 +127,12 @@ async def settle_refused(page: Any, response: Any, seconds: float = FALLBACK_SET
 
 
 def fallback_endpoint(url: str) -> str:
-    """Host and port of the fallback browser, for messages: its path may hold a token."""
-    parts = urlsplit(url)
-    return f"{parts.hostname}:{parts.port}" if parts.port else str(parts.hostname)
+    """Scheme, host and port of a browser address, for messages: its path may hold a token."""
+    return display_endpoint(url)
 
 
 def _fallback_connect_error(url: str, exc: Exception) -> str:
-    message = f"fallback browser at {fallback_endpoint(url)} could not be reached ({type(exc).__name__})"
+    message = f"fallback browser at {display_endpoint(url)} could not be reached ({type(exc).__name__})"
     if "version" in str(exc).lower():
         try:
             from importlib.metadata import version
@@ -212,15 +219,15 @@ class PlaywrightRuntime:
             if browser is not None and browser.is_connected():
                 return browser
             await self.start()
-            url = str(self._config.get("browser_fallback_url") or "").strip()
+            endpoint = fallback_browser_endpoint(self._config)
+            if endpoint is None:
+                raise FallbackBrowserError("no fallback browser is configured")
             try:
-                # A browser served over Playwright's protocol answers to any
-                # engine name, so the remote may be Firefox or Chromium.
-                self._fallback_browser = await self._playwright.firefox.connect(
-                    url, timeout=FALLBACK_CONNECT_TIMEOUT_MS
+                self._fallback_browser = await connect(
+                    self._playwright, endpoint, timeout_ms=FALLBACK_CONNECT_TIMEOUT_MS
                 )
             except Exception as exc:
-                raise FallbackBrowserError(_fallback_connect_error(url, exc)) from exc
+                raise FallbackBrowserError(_fallback_connect_error(endpoint.url, exc)) from exc
             return self._fallback_browser
 
     def storage_state_path(self) -> Path | None:
@@ -245,9 +252,12 @@ class PlaywrightRuntime:
         from playwright.async_api import async_playwright
 
         self._playwright = await async_playwright().start()
-        cdp_url = str(self._config.get("browser_cdp_url") or "").strip()
-        if cdp_url:
-            self._browser = await self._playwright.chromium.connect_over_cdp(cdp_url)
+        endpoint = main_browser_endpoint(self._config)
+        if endpoint is not None:
+            # The operator's browser (browser_url), over CDP or Playwright's protocol.
+            self._browser = await connect(
+                self._playwright, endpoint, timeout_ms=MAIN_CONNECT_TIMEOUT_MS
+            )
             self._owns_browser = False
         else:
             self._browser = await self._playwright.chromium.launch(headless=True)

@@ -235,7 +235,7 @@ class CorePublicApiTests(unittest.IsolatedAsyncioTestCase):
         with patch(
             "tinysearch.services.browser_bundle_service.ensure_chromium_sync"
         ) as ensure:
-            await _ensure_browser_bundle({"browser_cdp_url": "http://browser:9222"})
+            await _ensure_browser_bundle({"browser_url": "http://browser:9222"})
 
         ensure.assert_not_called()
 
@@ -243,7 +243,7 @@ class CorePublicApiTests(unittest.IsolatedAsyncioTestCase):
         with patch(
             "tinysearch.services.browser_bundle_service.ensure_chromium_sync"
         ) as ensure:
-            await _ensure_browser_bundle({"browser_cdp_url": ""})
+            await _ensure_browser_bundle({"browser_url": ""})
 
         ensure.assert_called_once_with()
 

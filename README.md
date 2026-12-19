@@ -45,7 +45,7 @@ It is retrieval, not summarization: every returned chunk is the original page te
 - **Five small MCP tools.** `search`, `scrape_urls`, `browser_navigate`, `browser_act` and `get_current_datetime`, with batching so one call can cover independent subquestions.
 - **A real browser when a page needs one.** The browser tools reuse the scraper's Chromium, act only on elements the model has seen, and can't execute code.
 - **Private by default.** Nothing about what was searched is recorded unless you turn activity recording on, and OpenTelemetry export never carries queries, URLs or page text.
-- **Bring your own stack when needed.** SearXNG, Brave, OpenAI-compatible embeddings, an external browser over CDP, proxies, and an optional fallback fetcher.
+- **Bring your own stack when needed.** SearXNG, Brave, OpenAI-compatible embeddings, your own browser (Chromium over CDP, or Chromium or Firefox over Playwright), proxies, a fallback browser, and an optional fallback fetcher.
 - **Works where agents already work.** MCP over stdio or Streamable HTTP, Python, FastAPI, or Docker.
 
 ## Quick start
@@ -97,7 +97,7 @@ The full reference lives at **[tinysuite.dev/docs/tinysearch](https://tinysuite.
 | [Configuration](https://tinysuite.dev/docs/tinysearch/#configuration) | Every setting and environment variable: search backends, browser, CDP, proxies, the fallback fetcher |
 | [Troubleshooting](https://tinysuite.dev/docs/tinysearch/#troubleshooting) | Installation checks and common failures |
 
-In this repository: [docs/token-savings.md](docs/token-savings.md) is the benchmark and the script to rerun it, [docs/fallback-fetcher.md](docs/fallback-fetcher.md) is the full contract a fallback fetch service implements, [docs/fallback-browser.md](docs/fallback-browser.md) covers a second browser TinySearch can use when a page answers HTTP 403, 429 or 503, and [configs/tinysearch_config.json](configs/tinysearch_config.json) is an annotated example configuration.
+In this repository: [docs/token-savings.md](docs/token-savings.md) is the benchmark and the script to rerun it, [docs/fetching.md](docs/fetching.md) is how TinySearch reads a page, step by step, with every browser and fetch setting, [docs/fallback-fetcher.md](docs/fallback-fetcher.md) is the full contract a fallback fetch service implements, [docs/fallback-browser.md](docs/fallback-browser.md) covers a second browser TinySearch can use when a page answers HTTP 403, 429 or 503, and [configs/tinysearch_config.json](configs/tinysearch_config.json) is an annotated example configuration.
 
 ## Development
 

@@ -42,7 +42,7 @@ class SetupRunTests(unittest.TestCase):
 
     def test_external_cdp_skips_chromium_install(self) -> None:
         config = {
-            "browser_cdp_url": "http://browser:9222",
+            "browser_url": "http://browser:9222",
             "embedding_backend": "openai_compatible",
             "embedding_model": "fast",
         }
