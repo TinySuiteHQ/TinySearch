@@ -23,7 +23,7 @@ The roadmap is intentionally ordered around capability rather than tool count. N
 
 ## Current shape
 
-The core web-investigation loop is intentionally simple:
+The core web-investigation loop is complete:
 
 ```text
 current time  -> ground time-sensitive questions
@@ -32,24 +32,18 @@ scrape        -> read known sources
 browser       -> interact when normal retrieval is insufficient
 ```
 
-The exact tools can evolve, but new features should make this loop more reliable without turning TinySearch into an all-in-one search platform, crawler, browser automation suite, or autonomous research agent.
+Each primitive is in place:
 
-## Phase 1 — Complete the web primitives
+- **Search** through SearXNG or DDGS, with site icons on every result.
+- **Scrape** with local hybrid reranking and a bounded evidence budget, reading each page the cheapest way that works: a plain HTTP fetch first, a full Chromium load when the page needs it, and an operator's fallback browser or fetcher after that.
+- **Browser** interaction with click, type, scroll and wait, where the resulting page flows back through the same extraction and relevance pipeline as a scrape.
+- **Current time** for grounding time-sensitive questions.
 
-### Browser interaction — #53
+TinySearch is now in a maintenance phase. Work from here keeps this loop reliable, measured and easy to run, rather than adding primitives.
 
-Add a narrow browser retrieval primitive for pages that cannot be understood through a normal scrape.
+## Ongoing — measure retrieval quality
 
-Initial actions should remain small:
-
-- click
-- type
-- scroll
-- wait
-
-The resulting page should flow back through TinySearch's existing extraction and relevance pipeline instead of returning an unbounded browser/DOM dump.
-
-## Phase 2 — Measure retrieval quality
+Retrieval changes such as chunking, reranking, evidence budgets or a new embedding model are judged by measurement, not by sophistication.
 
 ### Evidence check for the benchmark — #58
 
@@ -57,25 +51,17 @@ Extend the existing token-savings benchmark so it measures whether TinySearch ke
 
 Each benchmark case lists the evidence a good answer must contain. Each run records whether that evidence was in the fetched pages and whether it survived into TinySearch's output, along with latency and failures. The resulting **evidence retention** sits next to token savings, so a change that saves tokens by dropping the answer shows up as a regression.
 
-This should become the basis for deciding whether a change improves retrieval or merely adds complexity.
+### SimpleQA
 
-## Phase 3 — Faster fetching
+Score TinySearch on SimpleQA, the most widely reported public benchmark for web search used by language models. The benchmark checks, deterministically and with no model in the loop, whether each question's answer appears in the fetched pages and in TinySearch's output. See [docs/simpleqa.md](docs/simpleqa.md).
 
-### Escalating fetch — #57
+An optional model-graded mode can follow, for numbers comparable with published SimpleQA accuracy.
 
-Fetch each page the cheapest way that works, instead of starting with a full Chromium page load:
+## Ongoing — maintenance
 
-```text
-plain HTTP fetch
-    ↓ if the response isn't usable
-full Chromium page load
-    ↓ if the page is still unreadable
-operator's fallback fetcher
-```
-
-Most pages ship their text in the HTML and never need their JavaScript run. Escalation uses deterministic signals (blocked status codes, too little readable text, pages built by JavaScript), stays inside a single `scrape_urls` call, and is visible in traces. Every tier reads text through the same extractor, so output looks the same whichever tier served it.
-
-The evidence check (#58) decides whether this ships on by default: scrapes should get faster without losing evidence.
+- Keep dependencies, the Docker image and the bundled Chromium current.
+- Keep the MCP Registry entry, PyPI package and Docker image published in step with each release.
+- Keep the docs in step with the configuration and the tools.
 
 ## Later — only when evidence justifies it
 
@@ -83,7 +69,6 @@ Potential future work includes:
 
 - source-aware handling for structured or difficult sources such as code hosts, forums, social platforms, video sites, PDFs, and documentation sites;
 - additional search/browser/model backends where real users require them.
-- a guided sign-in for sites the user chooses (#59). Today an operator can give TinySearch a signed-in browser through `browser_storage_state_path` (a saved cookie file) or `browser_url` (their own browser), on their own decision and responsibility.
 
 These are intentionally not committed roadmap items yet. They should be added only when real usage or evaluation data demonstrates that the core primitives cannot solve the problem cleanly.
 

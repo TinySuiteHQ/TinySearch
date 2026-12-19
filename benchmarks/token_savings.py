@@ -55,10 +55,10 @@ configs/tinysearch_config.json (same as any other TinySearch entry point).
 
 ## Usage
 
-    python scripts/benchmark_token_savings.py
-    python scripts/benchmark_token_savings.py --queries "what is a bloom filter" "explain CAP theorem"
-    python scripts/benchmark_token_savings.py --pages-per-query 5
-    python scripts/benchmark_token_savings.py --json-out scripts/benchmark_token_savings.latest.json
+    python benchmarks/token_savings.py
+    python benchmarks/token_savings.py --queries "what is a bloom filter" "explain CAP theorem"
+    python benchmarks/token_savings.py --pages-per-query 5
+    python benchmarks/token_savings.py --json-out benchmarks/results/token_savings.latest.json
 """
 
 from __future__ import annotations
@@ -119,15 +119,11 @@ def _make_capturing_crawl_fn(capture: dict[str, str], shared_crawler: Any):
         *,
         url: str,
         user_query: str | None,
-        bm25_threshold: float,
-        bm25_language: str,
         crawler: Any = None,
     ) -> dict[str, Any]:
         result = await fetch_html_for_query(
             url=url,
             user_query=user_query,
-            bm25_threshold=bm25_threshold,
-            bm25_language=bm25_language,
             crawler=crawler or shared_crawler,
         )
         capture[url] = str(result.get("markdown_raw") or "")

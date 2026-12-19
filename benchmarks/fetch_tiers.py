@@ -32,11 +32,11 @@ on its own signals rather than an earlier page's.
 
 ## Usage
 
-    python scripts/benchmark_fetch_tiers.py
-    python scripts/benchmark_fetch_tiers.py --pages-per-query 5
-    python scripts/benchmark_fetch_tiers.py --queries "what is a bloom filter" "explain CAP theorem"
-    python scripts/benchmark_fetch_tiers.py --json-out scripts/benchmark_fetch_tiers.latest.json
-    python scripts/benchmark_fetch_tiers.py --pages-from scripts/benchmark_fetch_tiers.latest.json
+    python benchmarks/fetch_tiers.py
+    python benchmarks/fetch_tiers.py --pages-per-query 5
+    python benchmarks/fetch_tiers.py --queries "what is a bloom filter" "explain CAP theorem"
+    python benchmarks/fetch_tiers.py --json-out benchmarks/results/fetch_tiers.latest.json
+    python benchmarks/fetch_tiers.py --pages-from benchmarks/results/fetch_tiers.latest.json
 
 `--pages-from` reads the query and URL of every page in an earlier report and
 skips search, so two runs (two commits or two configurations) measure the same
@@ -59,11 +59,11 @@ from typing import Any
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _SRC_ROOT = _PROJECT_ROOT / "src"
-for _path in (_SRC_ROOT, _PROJECT_ROOT / "scripts"):
+for _path in (_SRC_ROOT, _PROJECT_ROOT / "benchmarks"):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from benchmark_token_savings import DEFAULT_QUERIES, _search_with_retry  # noqa: E402
+from token_savings import DEFAULT_QUERIES, _search_with_retry  # noqa: E402
 
 from tinysearch.config import resolve_config  # noqa: E402
 from tinysearch.pipelines.scrape import run_scrape_pipeline  # noqa: E402
