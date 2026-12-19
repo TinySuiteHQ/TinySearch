@@ -36,7 +36,7 @@ Each primitive is in place:
 
 - **Search** through SearXNG or DDGS, with site icons on every result.
 - **Scrape** with local hybrid reranking and a bounded evidence budget, reading each page the cheapest way that works: a plain HTTP fetch first, a full Chromium load when the page needs it, and an operator's fallback browser or fetcher after that.
-- **Browser** interaction for pages that need it first: open a page, look, click, type, wait for text and switch tabs, with a compact accessibility view of the page that a `find` pattern narrows to what was asked for. See [docs/browser-tools.md](docs/browser-tools.md).
+- **Browser** interaction for pages that need it first: open a page, look, click, type, choose from a dropdown, hover, scroll, press a key, go back and forward, wait for text and switch tabs, with a compact accessibility view of the page that a `find` pattern narrows to what was asked for. See [docs/browser-tools.md](docs/browser-tools.md).
 - **Current time** for grounding time-sensitive questions.
 
 TinySearch is now in a maintenance phase. Work from here keeps this loop reliable, measured and easy to run, rather than adding primitives.

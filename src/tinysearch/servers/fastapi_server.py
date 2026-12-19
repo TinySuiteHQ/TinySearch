@@ -138,6 +138,8 @@ class BrowserActRequest(BaseModel):
     target: str = ""
     text: str = ""
     submit: bool = False
+    direction: str = ""
+    key: str = ""
     find: str = ""
     depth: int = Field(0, ge=0)
     time: float = Field(0.0, ge=0)
@@ -152,6 +154,8 @@ class BrowserActRequest(BaseModel):
                 "target": self.target,
                 "text": self.text,
                 "submit": self.submit,
+                "direction": self.direction,
+                "key": self.key,
                 "find": self.find,
                 "depth": self.depth,
                 "time_seconds": self.time,

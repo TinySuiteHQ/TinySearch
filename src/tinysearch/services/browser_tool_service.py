@@ -111,6 +111,12 @@ TOOL_NAMES = (
     "look",
     "click",
     "type",
+    "select",
+    "hover",
+    "scroll",
+    "press",
+    "back",
+    "forward",
     "wait_for",
     "tabs",
     "close",
@@ -124,19 +130,77 @@ TOOL_NAMES = (
 VIEW_ARGUMENTS = ("find", "depth")
 
 # MCP has no way to group or nest tools: `tools/list` is flat, and every
-# schema is re-sent to the model on every request. So the seven operations are
-# published as two tools. `navigate` stays first-class -- it is the entry
+# schema is re-sent to the model on every request. So the thirteen operations
+# are published as two tools. `navigate` stays first-class -- it is the entry
 # point, the only operation that does not need a page already open, and the
-# one a model reaches for first -- while the remaining six are one page
+# one a model reaches for first -- while the remaining twelve are one page
 # session's lifecycle and fold behind `browser_act(action=...)`.
 ACT_ACTIONS = (
     "look",
     "click",
     "type",
+    "select",
+    "hover",
+    "scroll",
+    "press",
+    "back",
+    "forward",
     "wait_for",
     "tabs",
     "close",
 )
+
+# Keys `press` sends. A fixed list of navigation and dismissal keys: no
+# modifier combinations, so a page cannot be driven into a shortcut that
+# saves, prints, or opens something.
+PRESS_KEYS = (
+    "Escape",
+    "Enter",
+    "Tab",
+    "Shift+Tab",
+    "Space",
+    "Backspace",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "PageUp",
+    "PageDown",
+    "Home",
+    "End",
+)
+
+SCROLL_DIRECTIONS = ("down", "up", "bottom", "top")
+
+# `bottom` and `top` scroll a screen at a time until the page stops moving,
+# so content a page adds as it is scrolled loads on the way. A page that keeps
+# adding content stops after this many screens.
+SCROLL_MAX_SCREENS = 30
+# How long one screen of scrolling may take to land. The wheel event returns
+# before the page has moved.
+SCROLL_STEP_TIMEOUT_MS = 1000
+SCROLL_POLL_MS = 50
+# A fixed, read-only expression, never model input: how far down the page the
+# view is, for the header every view starts with.
+_PAGE_EXTENT = "() => [scrollY, innerHeight, document.documentElement.scrollHeight]"
+
+# A fixed, read-only expression, never model input: where the page is scrolled
+# to, including the scrolling panel under the middle of the page, if any.
+_SCROLL_POSITION = """() => {
+  let node = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  while (node && node !== document.scrollingElement) {
+    const style = getComputedStyle(node);
+    if (node.scrollHeight > node.clientHeight && /(auto|scroll)/.test(style.overflowY)) break;
+    node = node.parentElement;
+  }
+  return [scrollX, scrollY, node ? node.scrollTop : 0];
+}"""
+
+# How long select, scroll and press wait for the network to go quiet before
+# returning the view: a dropdown that reloads the page, content loaded as the
+# page scrolls, and a key that submits a form all change the page a moment
+# after the action itself returns.
+SETTLE_MS = 1500
 
 # Which arguments each folded action actually consumes. A flat dispatcher
 # cannot express "click requires target" in JSON Schema, so the requirement is
@@ -146,6 +210,12 @@ _ACT_PARAMETERS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "look": (VIEW_ARGUMENTS, ()),
     "click": (("target", *VIEW_ARGUMENTS), ("target",)),
     "type": (("target", "text", "submit", *VIEW_ARGUMENTS), ("target", "text")),
+    "select": (("target", "text", *VIEW_ARGUMENTS), ("target", "text")),
+    "hover": (("target", *VIEW_ARGUMENTS), ("target",)),
+    "scroll": (("target", "direction", *VIEW_ARGUMENTS), ()),
+    "back": (VIEW_ARGUMENTS, ()),
+    "forward": (VIEW_ARGUMENTS, ()),
+    "press": (("key", "target", *VIEW_ARGUMENTS), ("key",)),
     "wait_for": (("time_seconds", "text", "text_gone", *VIEW_ARGUMENTS), ()),
     "tabs": (("action", "index", *VIEW_ARGUMENTS), ()),
     "close": ((), ()),
@@ -200,6 +270,36 @@ def resolve_act_arguments(action: str, supplied: Mapping[str, Any]) -> dict[str,
             f"browser action {action!r} requires {', '.join(missing)}"
         )
     return resolved
+
+
+def screenshots_wanted(config: Mapping[str, Any]) -> bool:
+    """Picture the page after each action: for the person watching, the model, or both."""
+    return bool(config.get("browser_screenshots") or config.get("browser_screenshots_for_model"))
+
+
+def _screens(count: float) -> str:
+    if count < 1:
+        return "less than a screen"
+    rounded = round(count)
+    return f"about {rounded} screen{'s' if rounded != 1 else ''}"
+
+
+def describe_scroll(top: float, screen: float, total: float) -> str:
+    """The header line saying where the view is on the page, in screens.
+
+    `top` is how far the page is scrolled, `screen` the viewport height and
+    `total` the page height, all in CSS pixels.
+    """
+    if screen <= 0 or total <= screen * 1.05:
+        return "- Scroll: the whole page is in view"
+    above = max(0.0, top / screen)
+    below = max(0.0, (total - top - screen) / screen)
+    percent = round(min(1.0, max(0.0, top / (total - screen))) * 100)
+    if percent <= 1:
+        return f"- Scroll: top of the page; {_screens(below)} below"
+    if percent >= 99:
+        return f"- Scroll: bottom of the page; {_screens(above)} above"
+    return f"- Scroll: {percent}% down; {_screens(above)} above, {_screens(below)} below"
 
 
 def browser_backend_enabled(config: Mapping[str, Any]) -> bool:
@@ -464,7 +564,7 @@ class BrowserSession:
             cursor={"x": round(cursor[0]), "y": round(cursor[1]), "pressed": pressed} if cursor else None,
         )
 
-    async def _aim(self, locator: Any) -> None:
+    async def _aim(self, locator: Any, *, pressed: bool = True) -> None:
         """Note where an action on `locator` lands, for the cursor in the next picture.
 
         Only while screenshots are on. Scrolls the element into view first, as
@@ -479,7 +579,7 @@ class BrowserSession:
             return
         if box:
             self._cursor = (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-            self._pressed = True
+            self._pressed = pressed
 
     # --- snapshot helpers -------------------------------------------------
 
@@ -507,7 +607,18 @@ class BrowserSession:
             title = await page.title()
         except Exception:
             title = ""
-        return f"- Page URL: {page.url}\n- Page Title: {title}"
+        header = f"- Page URL: {page.url}\n- Page Title: {title}"
+        position = await self._scroll_line(page)
+        return f"{header}\n{position}" if position else header
+
+    async def _scroll_line(self, page: Any) -> str:
+        """Where the view is on the page, in screens, so the model knows what is left."""
+        try:
+            extent = await page.evaluate(_PAGE_EXTENT)
+            top, screen, total = (float(value) for value in extent)
+        except Exception:
+            return ""
+        return describe_scroll(top, screen, total)
 
     async def _observation(
         self,
@@ -520,14 +631,16 @@ class BrowserSession:
         both act and report: the snapshot is taken once either way, so the
         narrow form costs strictly less than the tree it replaces.
         """
-        header = await self._page_header()
+        # Snapshot first: it waits for a page an action opened, so the header
+        # describes that page rather than the one it replaced.
         snapshot = await self._snapshot(depth)
+        header = await self._page_header()
         matches = filter_snapshot(snapshot, find)
         if matches is not None:
             return f"{header}\n\n{matches}"
         return f"{header}\n\n### Snapshot\n{snapshot}"
 
-    # --- the seven operations ---------------------------------------------
+    # --- the ten operations -----------------------------------------------
 
     async def navigate(
         self,
@@ -613,6 +726,126 @@ class BrowserSession:
         if submit:
             await locator.press("Enter")
         return await self._observation(depth, find)
+
+    async def select(
+        self,
+        target: str,
+        text: str,
+        depth: int | None = None,
+        find: str | None = None,
+    ) -> str:
+        """Choose the option of a dropdown (`<select>`) whose label or value is `text`."""
+        page = await self.page()
+        locator = page.locator(f"aria-ref={_validate_ref(target)}")
+        await self._aim(locator)
+        await locator.select_option(text)
+        await self._settle(page)
+        return await self._observation(depth, find)
+
+    async def hover(
+        self,
+        target: str,
+        depth: int | None = None,
+        find: str | None = None,
+    ) -> str:
+        """Rest the pointer on an element, for menus and details that open on hover."""
+        page = await self.page()
+        locator = page.locator(f"aria-ref={_validate_ref(target)}")
+        await self._aim(locator, pressed=False)
+        await locator.hover()
+        await self._settle(page)
+        return await self._observation(depth, find)
+
+    async def back(self, depth: int | None = None, find: str | None = None) -> str:
+        """Go back one page in this tab's history."""
+        page = await self.page()
+        if await page.go_back(wait_until="domcontentloaded") is None:
+            raise BrowserToolError("there is no earlier page in this tab to go back to")
+        self._cursor = None
+        return await self._observation(depth, find)
+
+    async def forward(self, depth: int | None = None, find: str | None = None) -> str:
+        """Go forward one page in this tab's history, after `back`."""
+        page = await self.page()
+        if await page.go_forward(wait_until="domcontentloaded") is None:
+            raise BrowserToolError("there is no later page in this tab to go forward to")
+        self._cursor = None
+        return await self._observation(depth, find)
+
+    async def scroll(
+        self,
+        target: str | None = None,
+        direction: str | None = None,
+        depth: int | None = None,
+        find: str | None = None,
+    ) -> str:
+        """Bring an element into view, or scroll the page.
+
+        For pages that load more content as they are scrolled. With `target`
+        the element is scrolled into view; otherwise the page scrolls one
+        screen `down` (the default) or `up`, or all the way to the `bottom`
+        or `top`. Scrolling uses the mouse wheel over the middle of the page,
+        as a reader would, so a feed inside a scrolling panel scrolls too.
+        """
+        page = await self.page()
+        if target:
+            if direction:
+                raise BrowserToolError("scroll takes target or direction, not both")
+            locator = page.locator(f"aria-ref={_validate_ref(target)}")
+            await locator.scroll_into_view_if_needed()
+        else:
+            direction = direction or "down"
+            if direction not in SCROLL_DIRECTIONS:
+                raise BrowserToolError(
+                    f"scroll direction must be one of {list(SCROLL_DIRECTIONS)}, not {direction!r}"
+                )
+            viewport = page.viewport_size or {}
+            width, height = viewport.get("width") or 1280, viewport.get("height") or 720
+            step = height * 0.9 * (-1 if direction in ("up", "top") else 1)
+            screens = 1 if direction in ("down", "up") else SCROLL_MAX_SCREENS
+            await page.mouse.move(width / 2, height / 2)
+            for _ in range(screens):
+                if not await self._wheel(page, step):
+                    break
+        await self._settle(page)
+        return await self._observation(depth, find)
+
+    async def press(
+        self,
+        key: str,
+        target: str | None = None,
+        depth: int | None = None,
+        find: str | None = None,
+    ) -> str:
+        """Press one key from `PRESS_KEYS`, on `target` if given, else on the page."""
+        if key not in PRESS_KEYS:
+            raise BrowserToolError(f"key must be one of {list(PRESS_KEYS)}, not {key!r}")
+        page = await self.page()
+        if target:
+            locator = page.locator(f"aria-ref={_validate_ref(target)}")
+            await self._aim(locator)
+            await locator.press(key)
+        else:
+            await page.keyboard.press(key)
+        await self._settle(page)
+        return await self._observation(depth, find)
+
+    async def _wheel(self, page: Any, delta: float) -> bool:
+        """Scroll by `delta` and wait for it to land; False once the page no longer moves."""
+        before = await page.evaluate(_SCROLL_POSITION)
+        await page.mouse.wheel(0, delta)
+        waited = 0
+        while waited < SCROLL_STEP_TIMEOUT_MS:
+            await page.wait_for_timeout(SCROLL_POLL_MS)
+            waited += SCROLL_POLL_MS
+            if await page.evaluate(_SCROLL_POSITION) != before:
+                return True
+        return False
+
+    async def _settle(self, page: Any) -> None:
+        """Give a change the action started time to land; never fails the action."""
+        with suppress(Exception):
+            await page.wait_for_load_state("networkidle", timeout=SETTLE_MS)
 
     async def wait_for(
         self,
@@ -820,16 +1053,22 @@ async def call_tool_view(
             "look": session.look,
             "click": session.click,
             "type": session.type,
+            "select": session.select,
+            "hover": session.hover,
+            "scroll": session.scroll,
+            "press": session.press,
+            "back": session.back,
+            "forward": session.forward,
             "wait_for": session.wait_for,
             "tabs": session.tabs,
             "close": session.close_browser,
         }[name]
         shot: Screenshot | None = None
-        session.aiming = bool(config.get("browser_screenshots"))
+        session.aiming = screenshots_wanted(config)
         try:
             result = await method(**arguments)
             # Not after close: there is no page left, and asking for one would start a browser.
-            if name != "close" and config.get("browser_screenshots"):
+            if name != "close" and screenshots_wanted(config):
                 shot = await session.screenshot()
         except BrowserToolError:
             raise
