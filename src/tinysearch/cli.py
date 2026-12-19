@@ -1,7 +1,8 @@
 """The `tinysearch` console command.
 
 - No subcommand: run the stdio MCP server (the default `uvx`-spawned path).
-- `setup [--with-system-deps]`: install Chromium and download the model.
+- `setup [--with-system-deps] [--clients NAMES] [--yes]`: install Chromium and
+  download the model; with `--clients`, also add TinySearch to MCP clients.
 - `doctor`: check readiness without downloading anything.
 - `serve`: run the Streamable HTTP server.
 """
@@ -43,10 +44,10 @@ def _run_serve() -> int:
     return 0
 
 
-def _run_setup(with_system_deps: bool) -> int:
+def _run_setup(with_system_deps: bool, clients: str | None, assume_yes: bool) -> int:
     from tinysearch.setup import run as setup_run
 
-    return setup_run(with_system_deps=with_system_deps)
+    return setup_run(with_system_deps=with_system_deps, clients=clients, assume_yes=assume_yes)
 
 
 def _run_doctor() -> int:
@@ -69,6 +70,19 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Also install Chromium's OS-level dependencies (Linux only).",
     )
+    setup_parser.add_argument(
+        "--clients",
+        metavar="NAMES",
+        default=None,
+        help="Also add TinySearch to these MCP clients, comma-separated: claude-code, "
+        "claude-desktop, cursor, windsurf, vscode, or 'detected' for every one installed here. "
+        "Each change is shown before it is made.",
+    )
+    setup_parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="Make the client changes --clients shows without asking.",
+    )
 
     subparsers.add_parser(
         "doctor",
@@ -85,7 +99,7 @@ def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
 
     if args.command == "setup":
-        sys.exit(_run_setup(args.with_system_deps))
+        sys.exit(_run_setup(args.with_system_deps, args.clients, args.yes))
     elif args.command == "doctor":
         sys.exit(_run_doctor())
     elif args.command == "serve":

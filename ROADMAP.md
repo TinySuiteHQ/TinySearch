@@ -45,17 +45,15 @@ TinySearch is now in a maintenance phase. Work from here keeps this loop reliabl
 
 Retrieval changes such as chunking, reranking, evidence budgets or a new embedding model are judged by measurement, not by sophistication.
 
-### Evidence check for the benchmark — #58
-
-Extend the existing token-savings benchmark so it measures whether TinySearch keeps the evidence that answers each query, not only how many tokens it returns.
-
-Each benchmark case lists the evidence a good answer must contain. Each run records whether that evidence was in the fetched pages and whether it survived into TinySearch's output, along with latency and failures. The resulting **evidence retention** sits next to token savings, so a change that saves tokens by dropping the answer shows up as a regression.
-
 ### SimpleQA
 
-Score TinySearch on SimpleQA, the most widely reported public benchmark for web search used by language models. The benchmark checks, deterministically and with no model in the loop, whether each question's answer appears in the fetched pages and in TinySearch's output. See [docs/simpleqa.md](docs/simpleqa.md).
+Score TinySearch on SimpleQA, the most widely reported public benchmark for web search used by language models. The benchmark checks, deterministically and with no model in the loop, whether each question's answer appears in the fetched pages and in TinySearch's output, and reports the resulting **retention** next to tokens saved, so a change that saves tokens by dropping the answer shows up as a regression. See [docs/simpleqa.md](docs/simpleqa.md).
 
 An optional model-graded mode can follow, for numbers comparable with published SimpleQA accuracy.
+
+### Page sweep
+
+Read a fixed set of unfamiliar pages, the ones the last SimpleQA run fetched, through `scrape_urls` and the browser tools, and compare the result with the previous run before each release: pages read, broken-up text, empty titles, unnamed headings and browser errors. See [docs/page-sweep.md](docs/page-sweep.md).
 
 ## Ongoing — maintenance
 

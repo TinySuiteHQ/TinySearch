@@ -17,7 +17,19 @@ def _log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
-def run(with_system_deps: bool = False) -> int:
+def run(with_system_deps: bool = False, clients: str | None = None, assume_yes: bool = False) -> int:
+    status = 0
+    if clients:
+        # First, so the question about client changes doesn't wait behind the downloads.
+        from tinysearch.client_setup import configure_clients, parse_clients
+
+        try:
+            names = parse_clients(clients)
+        except ValueError as exc:
+            _log(f"setup: {exc}")
+            return 2
+        status = configure_clients(names, assume_yes=assume_yes)
+
     config = load_tinysearch_config()
     if str(config.get("browser_url") or "").strip():
         _log("browser_url is configured; skipping bundled Chromium install")
@@ -36,4 +48,4 @@ def run(with_system_deps: bool = False) -> int:
         )
 
     _log("setup complete")
-    return 0
+    return status
