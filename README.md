@@ -25,7 +25,7 @@ Part of [TinySuite](https://tinysuite.dev). Comes built in to [TinyWebUI](https:
 ![MCP Server](https://img.shields.io/badge/MCP-server-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-supported-009688)
 
-<img src="assets/tinysearch-demo.webp" width="760" alt="TinySearch in about 30 seconds, live in TinyWebUI: a research question answered with sources, the page passages the model was shown, a Wikipedia article read in a real browser, and TinySearch's record of what was read" />
+<img src="assets/tinysearch-demo.webp" width="760" alt="TinySearch in about 30 seconds, live in TinyWebUI: a research question answered with sources, the page passages the model was shown, a docs page switched to French in a real browser, and TinySearch's record of what was read" />
 
 **[Read the documentation → tinysuite.dev/docs/tinysearch](https://tinysuite.dev/docs/tinysearch/)**
 
