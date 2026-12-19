@@ -564,6 +564,16 @@ class BrowserSession:
             cursor={"x": round(cursor[0]), "y": round(cursor[1]), "pressed": pressed} if cursor else None,
         )
 
+    def document_url(self) -> str | None:
+        """The open page's URL without its #fragment, or None with no page open."""
+        if self._page is None or self._page.is_closed():
+            return None
+        return str(self._page.url).split("#", 1)[0]
+
+    def clear_pointer(self) -> None:
+        self._cursor = None
+        self._pressed = False
+
     async def _aim(self, locator: Any, *, pressed: bool = True) -> None:
         """Note where an action on `locator` lands, for the cursor in the next picture.
 
@@ -1066,7 +1076,13 @@ async def call_tool_view(
         shot: Screenshot | None = None
         session.aiming = screenshots_wanted(config)
         try:
+            before = session.document_url()
             result = await method(**arguments)
+            # An action that opened another page (a link, a submitted form)
+            # leaves the pointer where the old page's element was: clear it,
+            # as navigate does.
+            if before is not None and session.document_url() != before:
+                session.clear_pointer()
             # Not after close: there is no page left, and asking for one would start a browser.
             if name != "close" and screenshots_wanted(config):
                 shot = await session.screenshot()

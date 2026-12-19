@@ -435,6 +435,33 @@ class SessionBehaviourTests(unittest.IsolatedAsyncioTestCase):
         session._runtime.close.assert_awaited_once()
 
 
+class PointerAcrossPagesTests(unittest.IsolatedAsyncioTestCase):
+    async def _run(self, url_after: str) -> bt.BrowserSession:
+        session = bt.BrowserSession(normalize_config({"browser_screenshots": True}))
+        session._page = MagicMock()
+        session._page.is_closed.return_value = False
+        session._page.url = "https://example.com/search"
+        session._cursor = (100.0, 200.0)
+
+        async def click(**_kwargs):
+            session._page.url = url_after
+            return "view"
+
+        session.click = click
+        session.screenshot = AsyncMock(return_value=None)
+        with patch.object(bt, "acquire_session", AsyncMock(return_value=session)):
+            await bt.call_tool_view("click", session._config, target="e1")
+        return session
+
+    async def test_a_click_that_opens_another_page_clears_the_pointer(self) -> None:
+        session = await self._run("https://example.com/result")
+        self.assertIsNone(session._cursor)
+
+    async def test_a_click_that_stays_on_the_page_keeps_it(self) -> None:
+        session = await self._run("https://example.com/search#section")
+        self.assertEqual(session._cursor, (100.0, 200.0))
+
+
 class ScrollLineTests(unittest.TestCase):
     def test_a_page_that_fits_says_so(self) -> None:
         self.assertEqual(bt.describe_scroll(0, 800, 820), "- Scroll: the whole page is in view")
