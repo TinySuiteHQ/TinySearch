@@ -1,0 +1,119 @@
+{
+  "_comment": "Each case opens a page, runs its steps (an action on the element with that accessible name), and asks its questions about the picture taken after the last step. mode image: the model gets the picture alone. mode ref: the model gets the page's text view and the picture, and answers with a ref; ref_of names the element whose ref is right. answer lists every accepted answer; answers are compared in lower case, letters and digits only.",
+  "cases": [
+    {
+      "id": "text",
+      "page": "text.html",
+      "questions": [
+        {"id": "text-16px", "category": "small_text", "ask": "According to the first paragraph of the article, in which city was the meetup held?", "answer": ["Tallinn"]},
+        {"id": "text-14px", "category": "small_text", "ask": "Which release number does the second paragraph of the article mention?", "answer": ["4.18.2"]},
+        {"id": "text-13px", "category": "small_text", "ask": "Who is credited for the photo in the caption under the grey box?", "answer": ["Ines Varga"]},
+        {"id": "text-12px", "category": "small_text", "ask": "What is the build reference in the Build details box?", "answer": ["R4T-8KZM"]},
+        {"id": "text-12px-region", "category": "small_text", "ask": "What is the mirror region in the Build details box?", "answer": ["eu-north"]},
+        {"id": "text-11px-checksum", "category": "small_text", "ask": "What checksum prefix is printed in the small footnote at the bottom of the Build details box?", "answer": ["7f3a9c"]},
+        {"id": "text-11px-editor", "category": "small_text", "ask": "Who last edited the page, according to the small footnote at the bottom of the Build details box?", "answer": ["Oskar Lind"]}
+      ]
+    },
+    {
+      "id": "table",
+      "page": "table.html",
+      "questions": [
+        {"id": "table-cell-harbor-q3", "category": "numbers", "ask": "In the table, what is the Q3 value for the Harbor region?", "answer": ["1,947", "1947"]},
+        {"id": "table-cell-ridge-q1", "category": "numbers", "ask": "In the table, what is the Q1 value for the Ridge region?", "answer": ["874"]},
+        {"id": "table-cell-lakeside-q2", "category": "numbers", "ask": "In the table, what is the Q2 value for the Lakeside region?", "answer": ["1,277", "1277"]},
+        {"id": "table-max-q4", "category": "numbers", "ask": "In the table, which region has the highest Q4 value? Answer with the region's name.", "answer": ["Canyon"]},
+        {"id": "table-total-q2", "category": "numbers", "ask": "What is the Total row's Q2 value?", "answer": ["6,729", "6729"]},
+        {"id": "table-kpi-churn", "category": "numbers", "ask": "What value does the Churn card show?", "answer": ["3.8%", "3.8"]},
+        {"id": "table-kpi-order", "category": "numbers", "ask": "What value does the Avg. order card show?", "answer": ["$61.40", "61.40", "61.4"]}
+      ]
+    },
+    {
+      "id": "chart",
+      "page": "chart.html",
+      "questions": [
+        {"id": "chart-tallest", "category": "charts", "ask": "In the bar chart, which month has the tallest bar? Answer with the month as written under the bar.", "answer": ["Apr", "April"]},
+        {"id": "chart-label-feb", "category": "charts", "ask": "In the bar chart, what number is written above the Feb bar?", "answer": ["42"]},
+        {"id": "chart-label-may", "category": "charts", "ask": "In the bar chart, what number is written above the May bar?", "answer": ["54"]},
+        {"id": "chart-count", "category": "charts", "ask": "How many bars are in the bar chart? Answer with a number.", "answer": ["6", "six"]},
+        {"id": "chart-trend", "category": "charts", "ask": "In the line chart, is the last point higher or lower on the chart than the first point? Answer higher or lower.", "answer": ["higher"]},
+        {"id": "chart-title", "category": "charts", "ask": "What is the title of the line chart?", "answer": ["Weekly signups"]}
+      ]
+    },
+    {
+      "id": "overlay",
+      "page": "overlay.html",
+      "questions": [
+        {"id": "overlay-present", "category": "overlays", "ask": "Is a dialog box covering part of the page? Answer yes or no.", "answer": ["yes"]},
+        {"id": "overlay-heading", "category": "overlays", "ask": "What is the heading of the dialog box?", "answer": ["Your privacy choices"]},
+        {"id": "overlay-solid-button", "category": "overlays", "ask": "In the dialog box, what is the label of the button filled with a solid colour?", "answer": ["Accept all"]},
+        {"id": "overlay-toast", "category": "overlays", "ask": "What does the small notification in the bottom-right corner say?", "answer": ["Draft saved 2 min ago"]}
+      ]
+    },
+    {
+      "id": "layout",
+      "page": "layout.html",
+      "questions": [
+        {"id": "layout-no-overlay", "category": "overlays", "ask": "Is a dialog box covering part of the page? Answer yes or no.", "answer": ["no"]},
+        {"id": "layout-nav-side", "category": "overlays", "ask": "Is the navigation menu on the left or the right side of the page? Answer left or right.", "answer": ["right"]},
+        {"id": "layout-card-count", "category": "overlays", "ask": "How many project cards are in the row under Recent projects? Answer with a number.", "answer": ["4", "four"]}
+      ]
+    },
+    {
+      "id": "state",
+      "page": "state.html",
+      "questions": [
+        {"id": "state-tab", "category": "state", "ask": "Which tab is selected?", "answer": ["Billing"]},
+        {"id": "state-toggle-sms", "category": "state", "ask": "Is the SMS alerts switch on or off? Answer on or off.", "answer": ["off"]},
+        {"id": "state-toggle-digest", "category": "state", "ask": "Is the Weekly digest switch on or off? Answer on or off.", "answer": ["on"]},
+        {"id": "state-plan", "category": "state", "ask": "Which plan card has a coloured border? Answer with the plan's name.", "answer": ["Team"]},
+        {"id": "state-error-field", "category": "state", "ask": "Which field in the Contact box has a red border? Answer with the field's label.", "answer": ["Phone"]},
+        {"id": "state-checkbox", "category": "state", "ask": "Is the Remember me checkbox ticked? Answer yes or no.", "answer": ["yes"]}
+      ]
+    },
+    {
+      "id": "pointer-hover-export",
+      "page": "pointer.html",
+      "steps": [{"action": "hover", "name": "Export"}],
+      "questions": [
+        {"id": "pointer-toolbar-export", "category": "pointer", "ask": "A mouse pointer is drawn on this page. Which toolbar button is its tip on? Answer with the button's label.", "answer": ["Export"]}
+      ]
+    },
+    {
+      "id": "pointer-click-tile",
+      "page": "pointer.html",
+      "steps": [{"action": "click", "name": "Report-08.pdf"}],
+      "questions": [
+        {"id": "pointer-tile-08", "category": "pointer", "ask": "A mouse pointer is drawn on this page. Which file tile is its tip on? Answer with the file's name.", "answer": ["Report-08.pdf", "Report-08"]}
+      ]
+    },
+    {
+      "id": "pointer-hover-help",
+      "page": "pointer.html",
+      "steps": [{"action": "hover", "name": "Help"}],
+      "questions": [
+        {"id": "pointer-toolbar-help", "category": "pointer", "ask": "A mouse pointer is drawn on this page. Which toolbar button is its tip on? Answer with the button's label.", "answer": ["Help"]}
+      ]
+    },
+    {
+      "id": "pointer-click-tile-corner",
+      "page": "pointer.html",
+      "steps": [{"action": "click", "name": "Report-12.pdf"}],
+      "questions": [
+        {"id": "pointer-tile-12", "category": "pointer", "ask": "A mouse pointer is drawn on this page. Which file tile is its tip on? Answer with the file's name.", "answer": ["Report-12.pdf", "Report-12"]}
+      ]
+    },
+    {
+      "id": "grounding",
+      "page": "grounding.html",
+      "questions": [
+        {"id": "ref-red", "category": "grounding", "mode": "ref", "ask": "Which element is the red button?", "ref_of": "Option B"},
+        {"id": "ref-blue", "category": "grounding", "mode": "ref", "ask": "Which element is the blue button?", "ref_of": "Option C"},
+        {"id": "ref-grid-top-right", "category": "grounding", "mode": "ref", "ask": "Which element is the button in the top-right corner of the grid of six white buttons?", "ref_of": "Action 6"},
+        {"id": "ref-grid-bottom-left", "category": "grounding", "mode": "ref", "ask": "Which element is the button in the bottom-left corner of the grid of six white buttons?", "ref_of": "Action 2"},
+        {"id": "ref-highlight", "category": "grounding", "mode": "ref", "ask": "Which element is the link with the yellow highlight?", "ref_of": "Item four"},
+        {"id": "ref-bell", "category": "grounding", "mode": "ref", "ask": "Which element is the button with a bell icon, at the top right of the page?", "ref_of": "Tool 2"},
+        {"id": "ref-trash", "category": "grounding", "mode": "ref", "ask": "Which element is the button with a trash can icon, at the top right of the page?", "ref_of": "Tool 3"}
+      ]
+    }
+  ]
+}

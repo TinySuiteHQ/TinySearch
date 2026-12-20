@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Control panel</title><link rel="stylesheet" href="base.css">
+<style>
+  header .tools { display: flex; gap: 6px; }
+  header .tools button { width: 34px; height: 34px; border: 0; border-radius: 6px; background: #374151; display: grid; place-items: center; }
+  .row { display: flex; gap: 12px; margin-bottom: 24px; }
+  .row button { font-size: 14px; padding: 9px 18px; border: 0; border-radius: 6px; color: #fff; }
+  .green { background: #16a34a; } .red { background: #dc2626; } .blue { background: #2563eb; }
+  .grid { display: grid; grid-template-columns: repeat(3, 160px); gap: 12px; margin-bottom: 24px; }
+  .grid button { font-size: 13px; padding: 18px 0; background: #fff; border: 1px solid #d1d5db; border-radius: 6px; }
+  .links a { display: block; font-size: 14px; padding: 6px 8px; color: #1d4ed8; width: 260px; }
+  .links a.mark { background: #fde047; }
+</style></head>
+<body>
+<header><span>Control panel</span>
+  <span class="tools">
+    <button aria-label="Tool 1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button aria-label="Tool 2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+    <button aria-label="Tool 3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+  </span>
+</header>
+<main>
+  <div class="row"><button class="green">Option A</button><button class="red">Option B</button><button class="blue">Option C</button></div>
+  <div class="grid">
+    <button style="order:2">Action 1</button><button style="order:4">Action 2</button><button style="order:6">Action 3</button>
+    <button style="order:1">Action 4</button><button style="order:5">Action 5</button><button style="order:3">Action 6</button>
+  </div>
+  <div class="links"><a href="#">Item one</a><a href="#">Item two</a><a href="#">Item three</a><a href="#" class="mark">Item four</a><a href="#">Item five</a></div>
+</main>
+</body></html>

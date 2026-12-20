@@ -71,6 +71,8 @@
   "browser_screenshots": false,
   "_comment_browser_screenshots_for_model": "Also send that JPEG to the model (audience: user and assistant), for a vision-capable model that should see the page: images, charts and layout the text view leaves out. Costs image tokens on every browser action. Off by default. See docs/browser-screenshots.md.",
   "browser_screenshots_for_model": false,
+  "_comment_browser_screenshots_for_model_width": "Width in pixels of the picture sent to the model, at least 320. The height follows the browser window's 16:9 shape, and the browser window itself stays 1280 by 720. The picture for the person stays full size. At 1280 or more the model gets the full-size picture. See docs/browser-screenshots.md.",
+  "browser_screenshots_for_model_width": 1280,
   "_comment_site_icons": "Also return each linked site's icon with search, scrape_urls and browser results, in the result's _meta under tinysearch/site_icons (keyed by host, base64 with its image type), for clients that show icons beside links. The model never sees them. Fetched once per host through the same URL checks and proxies as a page fetch, and kept for a day. Off by default. See docs/site-icons.md.",
   "site_icons": false,
   "_comment_browser_idle_shutdown_seconds": "Close a warm scraper or interactive browser session after this many idle seconds.",

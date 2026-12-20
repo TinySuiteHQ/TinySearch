@@ -30,6 +30,7 @@ explicitly rather than failing later with an opaque TypeError.
 from __future__ import annotations
 
 import asyncio
+import base64
 import inspect
 import json
 import re
@@ -56,6 +57,10 @@ MINIMUM_PLAYWRIGHT_VERSION = "1.59"
 # after every action (tens of kilobytes), never a full-page capture.
 SCREENSHOT_QUALITY = 55
 SCREENSHOT_TIMEOUT_MS = 3000
+# browser_screenshots_for_model: the model's copy of that picture, scaled to
+# browser_screenshots_for_model_width. Image tokens follow the pixel count, not
+# the file size, so this copy can afford a higher JPEG quality.
+MODEL_SCREENSHOT_QUALITY = 80
 # How long to spend finding where a click or type lands, for the cursor drawn
 # on the picture. Past it the action goes ahead and the picture has no cursor.
 AIM_TIMEOUT_MS = 1500
@@ -196,6 +201,39 @@ _SCROLL_POSITION = """() => {
   return [scrollX, scrollY, node ? node.scrollTop : 0];
 }"""
 
+# A fixed expression, never model input, run in a context of its own (never
+# the page the agent works on): scales a JPEG down to [width, height] and
+# returns it re-encoded. The browser does the image work, so TinySearch needs
+# no image library. Halving step by step, each step averaging neighbouring
+# pixels, keeps thin strokes such as small text from breaking up the way a
+# single large jump can.
+_SCALE_JPEG = """async ([data, width, height, quality]) => {
+  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  let source = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+  const draw = (image, w, h) => {
+    const canvas = new OffscreenCanvas(w, h);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, 0, 0, w, h);
+    return canvas;
+  };
+  let w = source.width;
+  let h = source.height;
+  while (w / 2 >= width && h / 2 >= height) {
+    w = Math.round(w / 2);
+    h = Math.round(h / 2);
+    source = draw(source, w, h);
+  }
+  const blob = await draw(source, width, height).convertToBlob({ type: "image/jpeg", quality });
+  const out = new Uint8Array(await blob.arrayBuffer());
+  let text = "";
+  for (let i = 0; i < out.length; i += 0x8000) {
+    text += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
+  }
+  return btoa(text);
+}"""
+
 # How long select, scroll and press wait for the network to go quiet before
 # returning the view: a dropdown that reloads the page, content loaded as the
 # page scrolls, and a key that submits a form all change the page a moment
@@ -270,6 +308,24 @@ def resolve_act_arguments(action: str, supplied: Mapping[str, Any]) -> dict[str,
             f"browser action {action!r} requires {', '.join(missing)}"
         )
     return resolved
+
+
+def model_screenshot_size(width: int, height: int, wanted: int) -> tuple[int, int] | None:
+    """The model's picture size for a `width` x `height` capture, or None to send it as is.
+
+    Never wider than the capture: a picture is only ever scaled down. The
+    height keeps the capture's shape. No width asked for (0) is the capture as is.
+    """
+    if wanted <= 0 or wanted >= width:
+        return None
+    return wanted, max(1, round(height * wanted / width))
+
+
+def scale_cursor(cursor: Mapping[str, Any] | None, factor: float) -> dict[str, Any] | None:
+    """The pointer's position on a picture scaled by `factor`."""
+    if cursor is None:
+        return None
+    return {**cursor, "x": round(cursor["x"] * factor), "y": round(cursor["y"] * factor)}
 
 
 def screenshots_wanted(config: Mapping[str, Any]) -> bool:
@@ -519,6 +575,10 @@ class BrowserSession:
         self.aiming = False
         self._cursor: tuple[float, float] | None = None
         self._pressed = False
+        # A page in a context of its own, in the same browser, where the
+        # model's picture is scaled down. Made on first use; the agent's
+        # pages, tabs and cookies never share it.
+        self._scaler: Any = None
         # True once a navigate that got a 403, 429 or 503 moved this session
         # to the fallback browser; it stays there until closed.
         self.on_fallback = False
@@ -561,6 +621,7 @@ class BrowserSession:
             if not self.on_fallback:
                 await self._runtime.persist_storage_state(self._context)
             self.on_fallback = False
+            await self._close_scaler()
             if self._context is not None:
                 try:
                     await self._context.close()
@@ -632,6 +693,65 @@ class BrowserSession:
             height=height,
             cursor={"x": round(cursor[0]), "y": round(cursor[1]), "pressed": pressed} if cursor else None,
         )
+
+    async def model_screenshot(self, shot: Screenshot, width: int) -> Screenshot | None:
+        """`shot` scaled down to `width` pixels for the model, or None if that fails.
+
+        `shot` itself when it is no wider than `width`. The pointer is already
+        drawn on `shot`, so it scales with the picture; its position in
+        `cursor` is scaled to match.
+        """
+        if not shot.width or not shot.height:
+            return shot
+        size = model_screenshot_size(shot.width, shot.height, width)
+        if size is None:
+            return shot
+        try:
+            data = await asyncio.wait_for(
+                self._scale(shot.data, *size), timeout=SCREENSHOT_TIMEOUT_MS / 1000
+            )
+        except Exception:
+            return None
+        return Screenshot(
+            data,
+            width=size[0],
+            height=size[1],
+            cursor=scale_cursor(shot.cursor, size[0] / shot.width),
+        )
+
+    async def _scale(self, data: bytes, width: int, height: int) -> bytes:
+        page = await self._scaler_page()
+        scaled = await page.evaluate(
+            _SCALE_JPEG,
+            [base64.b64encode(data).decode("ascii"), width, height, MODEL_SCREENSHOT_QUALITY / 100],
+        )
+        return base64.b64decode(scaled)
+
+    async def _scaler_page(self) -> Any:
+        """The scaling page, in the browser the agent's page is in now.
+
+        After a move to the fallback browser it is made again there.
+        """
+        browser = self._page.context.browser if self._page is not None else None
+        if browser is None:
+            raise RuntimeError("no browser to scale the picture in")
+        if self._scaler is not None and not self._scaler.is_closed() and self._scaler.context.browser is browser:
+            return self._scaler
+        await self._close_scaler()
+        context = await browser.new_context()
+        try:
+            self._scaler = await context.new_page()
+        except Exception:
+            with suppress(Exception):
+                await context.close()
+            raise
+        return self._scaler
+
+    async def _close_scaler(self) -> None:
+        scaler, self._scaler = self._scaler, None
+        if scaler is not None:
+            with suppress(Exception):
+                await scaler.context.close()
 
     def document_url(self) -> str | None:
         """The open page's URL without its #fragment, or None with no page open."""
@@ -1098,10 +1218,17 @@ class Screenshot:
 
 @dataclass(frozen=True)
 class BrowserView:
-    """What one browser call returns: the text for the model, and a picture for the person."""
+    """What one browser call returns: the text for the model, and pictures of the page.
+
+    `screenshot`, with browser_screenshots on, is the full-size picture for
+    the person. `model_screenshot`, with browser_screenshots_for_model on, is
+    the model's copy: scaled to browser_screenshots_for_model_width, or the
+    full-size picture itself when that is no narrower.
+    """
 
     text: str
     screenshot: Screenshot | None = None
+    model_screenshot: Screenshot | None = None
 
 
 async def call_tool_view(
@@ -1153,6 +1280,7 @@ async def call_tool_view(
             "close": session.close_browser,
         }[name]
         shot: Screenshot | None = None
+        model_shot: Screenshot | None = None
         session.aiming = screenshots_wanted(config)
         try:
             before = session.document_url()
@@ -1165,6 +1293,13 @@ async def call_tool_view(
             # Not after close: there is no page left, and asking for one would start a browser.
             if name != "close" and screenshots_wanted(config):
                 shot = await session.screenshot()
+                if shot is not None and config.get("browser_screenshots_for_model"):
+                    model_shot = await session.model_screenshot(
+                        shot, int(config.get("browser_screenshots_for_model_width") or 0)
+                    )
+                # Taken for the model alone: no full-size picture for the person.
+                if not config.get("browser_screenshots"):
+                    shot = None
         except BrowserToolError:
             raise
         except Exception as exc:
@@ -1179,4 +1314,6 @@ async def call_tool_view(
                 _live.discard(session)
         telemetry.complete()
 
-    return BrowserView(cap(result, int(config.get("browser_response_char_budget") or 0)), shot)
+    return BrowserView(
+        cap(result, int(config.get("browser_response_char_budget") or 0)), shot, model_shot
+    )

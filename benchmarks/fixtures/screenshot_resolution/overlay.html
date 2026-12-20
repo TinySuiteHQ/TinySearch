@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Field journal</title><link rel="stylesheet" href="base.css">
+<style>
+  main p { font-size: 15px; line-height: 1.6; max-width: 760px; }
+  .shade { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); }
+  .dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 460px; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  .dialog h2 { margin: 0 0 8px; font-size: 19px; }
+  .dialog p { font-size: 13px; color: #4b5563; line-height: 1.5; margin: 0 0 18px; }
+  .dialog .row { display: flex; gap: 10px; justify-content: flex-end; }
+  .solid { background: #2563eb; color: #fff; border: 1px solid #2563eb; border-radius: 6px; padding: 8px 16px; font-size: 14px; }
+  .outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; border-radius: 6px; padding: 8px 16px; font-size: 14px; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: #111827; color: #f9fafb; font-size: 12px; padding: 8px 12px; border-radius: 6px; }
+</style></head>
+<body>
+<header><span>Field journal</span></header>
+<main>
+  <h1 style="font-size:26px">Notes from the coastal survey</h1>
+  <p>The second week of the survey moved north along the coast. Tide tables shaped most of the schedule, with counts at first light and samples taken in the afternoon once the water had dropped.</p>
+  <p>Weather held for five of the seven days. The two lost days went to cataloguing and to repairing the smaller of the two boats, which had taken on water near the river mouth.</p>
+  <p>Next week's plan keeps the same pattern, with one extra day set aside for the inland ponds that were skipped in the first pass.</p>
+</main>
+<div class="shade"></div>
+<div class="dialog" role="dialog" aria-label="Preferences">
+  <h2>Your privacy choices</h2>
+  <p>We use a few storage items to remember your settings and measure how the journal is read. You can change this at any time.</p>
+  <div class="row"><button class="outline">Manage choices</button><button class="solid">Accept all</button></div>
+</div>
+<div class="toast">Draft saved 2 min ago</div>
+</body></html>

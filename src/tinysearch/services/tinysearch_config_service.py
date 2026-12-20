@@ -68,6 +68,7 @@ def load_tinysearch_config(path: str | Path | None = None) -> dict[str, Any]:
         ("TINYSEARCH_BROWSER_PROXY_BYPASS", "browser_proxy_bypass"),
         ("TINYSEARCH_BROWSER_SCREENSHOTS", "browser_screenshots"),
         ("TINYSEARCH_BROWSER_SCREENSHOTS_FOR_MODEL", "browser_screenshots_for_model"),
+        ("TINYSEARCH_BROWSER_SCREENSHOTS_FOR_MODEL_WIDTH", "browser_screenshots_for_model_width"),
         ("TINYSEARCH_SITE_ICONS", "site_icons"),
         ("TINYSEARCH_SCRAPE_FALLBACK_FETCHER_URL", "scrape_fallback_fetcher_url"),
     ):

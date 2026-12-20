@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Quarterly figures</title><link rel="stylesheet" href="base.css">
+<style>
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi .label { font-size: 12px; color: #6b7280; }
+  .kpi .value { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f9fafb; color: #4b5563; font-weight: 600; }
+  tr.total td { font-weight: 700; border-top: 2px solid #9ca3af; }
+</style></head>
+<body>
+<header><span>Regional dashboard</span><span style="font-size:14px">FY 2026</span></header>
+<main>
+  <div class="kpis">
+    <div class="card kpi"><div class="label">Active accounts</div><div class="value">18,402</div></div>
+    <div class="card kpi"><div class="label">Churn</div><div class="value">3.8%</div></div>
+    <div class="card kpi"><div class="label">Avg. order</div><div class="value">$61.40</div></div>
+    <div class="card kpi"><div class="label">Open tickets</div><div class="value">127</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Region</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr></thead>
+    <tbody>
+      <tr><td>Harbor</td><td>1,512</td><td>1,688</td><td>1,947</td><td>2,031</td></tr>
+      <tr><td>Ridge</td><td>874</td><td>903</td><td>1,120</td><td>1,265</td></tr>
+      <tr><td>Meadow</td><td>2,206</td><td>2,140</td><td>2,388</td><td>2,512</td></tr>
+      <tr><td>Canyon</td><td>655</td><td>721</td><td>698</td><td>2,704</td></tr>
+      <tr><td>Lakeside</td><td>1,309</td><td>1,277</td><td>1,402</td><td>1,498</td></tr>
+      <tr class="total"><td>Total</td><td>6,556</td><td>6,729</td><td>7,555</td><td>10,010</td></tr>
+    </tbody>
+  </table>
+</main>
+</body></html>

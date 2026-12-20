@@ -447,13 +447,46 @@ def _record(kind: str, result: dict[str, Any], started: float, shown: str) -> No
     )
 
 
+def _screenshot_images(view: Any) -> list[ImageContent]:
+    """The pictures of the page, each marked for who it is for.
+
+    The person gets the full-size picture (browser_screenshots); the model
+    gets its own copy at browser_screenshots_for_model_width
+    (browser_screenshots_for_model). When there is one picture for both, it
+    is one image marked for both.
+    """
+    shot, model_shot = view.screenshot, view.model_screenshot
+    if model_shot is not None and (shot is None or model_shot == shot):
+        return [_screenshot_image(model_shot, ["user", "assistant"])]
+    images = []
+    if shot is not None:
+        images.append(_screenshot_image(shot, ["user"]))
+    if model_shot is not None:
+        images.append(_screenshot_image(model_shot, ["assistant"]))
+    return images
+
+
+def _screenshot_image(shot: Any, audience: list[str]) -> ImageContent:
+    return ImageContent(
+        type="image",
+        data=base64.b64encode(shot.data).decode("ascii"),
+        mimeType="image/jpeg",
+        annotations=Annotations(audience=audience),
+        # The cursor is drawn on the picture; its position, in the picture's own
+        # pixels, is here too, for a client that animates its own pointer
+        # between actions.
+        _meta={"tinysearch/screenshot": {"width": shot.width, "height": shot.height, "cursor": shot.cursor}},
+    )
+
+
 async def _browser(name: str, **arguments: Any) -> CallToolResult:
     """Run one browser tool against this client connection's own browser.
 
     The text is the result, for the model. With browser_screenshots on, a
     JPEG of the page rides along marked audience=["user"]: for a client that
     shows the browser at work, not for the model's context. With
-    browser_screenshots_for_model on, it is marked for the model too.
+    browser_screenshots_for_model on, the model gets a picture too, at
+    browser_screenshots_for_model_width (see _screenshot_images).
     """
     from tinysearch.services.activity_service import record_quietly
     from tinysearch.services.browser_tool_service import call_tool_view
@@ -476,23 +509,7 @@ async def _browser(name: str, **arguments: Any) -> CallToolResult:
         )
         shown = view.text
         content: list[TextContent | ImageContent] = [TextContent(type="text", text=view.text)]
-        if view.screenshot:
-            shot = view.screenshot
-            content.append(
-                ImageContent(
-                    type="image",
-                    data=base64.b64encode(shot.data).decode("ascii"),
-                    mimeType="image/jpeg",
-                    annotations=Annotations(
-                        audience=["user", "assistant"]
-                        if config.get("browser_screenshots_for_model")
-                        else ["user"]
-                    ),
-                    # The cursor is drawn on the picture; its position is here too,
-                    # for a client that animates its own pointer between actions.
-                    _meta={"tinysearch/screenshot": {"width": shot.width, "height": shot.height, "cursor": shot.cursor}},
-                )
-            )
+        content.extend(_screenshot_images(view))
         from tinysearch.services.site_icon_service import site_icons_meta
 
         page_url = re.search(r"^- Page URL: (\S+)", view.text, re.M)
