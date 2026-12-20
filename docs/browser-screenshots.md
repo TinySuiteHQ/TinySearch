@@ -7,8 +7,8 @@ show it as a live view of the browser; the model never needs it.
 
 It is off by default.
 
-A second setting, `browser_screenshots_for_model`, sends the same picture to
-the model as well (see [For the model](#for-the-model)).
+A second setting, `browser_screenshots_for_model`, sends the model a picture
+too, at a width you choose (see [For the model](#for-the-model)).
 
 ## Turning it on
 
@@ -71,9 +71,11 @@ for a client that wants to draw or animate its own pointer between pictures:
 }
 ```
 
-`x` and `y` are CSS pixels from the top left of the picture. `cursor` is
-`null` when no pointer is drawn. `pressed` is true on the call that clicked
-or typed there.
+`width` and `height` are the picture's own size in pixels, and `x` and `y`
+are pixels from its top left. On the person's picture these are CSS pixels of
+the browser window; on the model's picture (below) they are scaled with it.
+`cursor` is `null` when no pointer is drawn. `pressed` is true on the call
+that clicked or typed there.
 
 ## For the model
 
@@ -84,12 +86,50 @@ vision-capable model can see those in the picture.
 
 Set `"browser_screenshots_for_model": true` in the config file, or
 `TINYSEARCH_BROWSER_SCREENSHOTS_FOR_MODEL=true`. Each browser action then
-returns the picture marked `annotations.audience: ["user", "assistant"]`, for
-the person and the model. It is the same picture, pointer included, so the
-model sees where its last click or type landed.
+returns a picture for the model, pointer included, so the model sees where
+its last click or type landed.
 
 Every picture costs the model image tokens, on every browser action. Turn it
 on for vision-capable models only; it is off by default. It works on its own:
 `browser_screenshots` does not need to be on as well.
+
+### The model's picture size
+
+`browser_screenshots_for_model_width` sets the width of the model's picture,
+in pixels (`TINYSEARCH_BROWSER_SCREENSHOTS_FOR_MODEL_WIDTH`). The default is
+1280, the full-size picture; the smallest accepted value is 320. A narrower
+picture costs fewer image tokens on every action. The height keeps the
+browser window's shape: 1280 by 720, so 16:9.
+
+Only the picture changes. The browser window stays 1280 by 720, so pages
+keep the layout they show on a desktop, and the page's text view and its
+refs are the same at every picture size. The model acts by ref, never by a
+position in the picture, so the size changes what the model can read in the
+picture, not where its actions land.
+
+TinySearch takes one picture and scales the model's copy down in the browser
+itself, on a canvas in a separate browser context: the agent's pages, tabs
+and cookies never share it, and TinySearch needs no image library. The
+model's copy is a JPEG at quality 80. At 1280 or more the model gets the
+picture as taken. The pointer is scaled with the picture, and its position
+in `_meta` is given in the model's picture's pixels.
+
+[Screenshot resolution](screenshot-resolution.md) measures how small the
+picture can go before a vision model reads pages less well, to help choose a
+width.
+
+### Which pictures a result carries
+
+| `browser_screenshots` | `browser_screenshots_for_model` | Images in the result |
+| --- | --- | --- |
+| on | off | the full-size picture, `audience: ["user"]` |
+| off | on | the model's picture, `audience: ["user", "assistant"]` |
+| on | on | the full-size picture, `audience: ["user"]`, and the model's picture, `audience: ["assistant"]` |
+
+When the model's picture is the full-size picture (a width of 1280 or more),
+the result carries it once, marked `audience: ["user", "assistant"]`.
+
+If the model's copy can't be made in time (3 seconds), the result leaves it
+out for that call. The action itself never fails because of a picture.
 
 See also [site icons](site-icons.md): the icons of the sites a result links to.

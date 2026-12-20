@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Account</title><link rel="stylesheet" href="base.css">
+<style>
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid #dde1e6; margin-bottom: 20px; font-size: 14px; }
+  .tabs span { padding: 10px 0; color: #6b7280; }
+  .tabs span.on { color: #2563eb; border-bottom: 3px solid #2563eb; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .toggle { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 8px 0; }
+  .switch { width: 38px; height: 22px; border-radius: 11px; background: #d1d5db; position: relative; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .switch.on { background: #16a34a; }
+  .switch.on::after { left: 19px; }
+  .plan { text-align: center; font-size: 14px; border: 2px solid #e5e7eb; }
+  .plan.on { border-color: #7c3aed; }
+  .plans { display: flex; flex-direction: column; gap: 10px; }
+  label { display: block; font-size: 13px; color: #4b5563; margin-top: 10px; }
+  input[type=text] { width: 100%; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+  input.bad { border: 2px solid #dc2626; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 14px; }
+</style></head>
+<body>
+<header><span>Account</span></header>
+<main>
+  <div class="tabs"><span>Overview</span><span>Activity</span><span class="on">Billing</span><span>Members</span></div>
+  <div class="grid">
+    <div class="card">
+      <h2 style="font-size:16px;margin-top:0">Notifications</h2>
+      <div class="toggle">Email alerts <div class="switch on"></div></div>
+      <div class="toggle">SMS alerts <div class="switch"></div></div>
+      <div class="toggle">Weekly digest <div class="switch on"></div></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px;margin-top:0">Plan</h2>
+      <div class="plans">
+        <div class="card plan">Basic</div><div class="card plan on">Team</div><div class="card plan">Enterprise</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px;margin-top:0">Contact</h2>
+      <label>Name<input type="text" value="Mira Holt"></label>
+      <label>Email<input type="text" value="mira@example.com"></label>
+      <label>Phone<input type="text" class="bad" value="55-01"></label>
+      <div class="check"><input type="checkbox" checked> Remember me</div>
+    </div>
+  </div>
+</main>
+</body></html>

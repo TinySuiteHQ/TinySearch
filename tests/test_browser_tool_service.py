@@ -527,6 +527,40 @@ class ScreenshotSettingTests(unittest.TestCase):
     def test_model_screenshots_are_off_by_default(self) -> None:
         self.assertFalse(normalize_config()["browser_screenshots_for_model"])
 
+    def test_the_models_picture_width_is_a_setting(self) -> None:
+        from tinysearch.services.tinysearch_config_service import load_tinysearch_config
+
+        self.assertEqual(normalize_config()["browser_screenshots_for_model_width"], 1280)
+        self.assertEqual(
+            normalize_config({"browser_screenshots_for_model_width": "640"})["browser_screenshots_for_model_width"],
+            640,
+        )
+        with patch.dict(os.environ, {"TINYSEARCH_BROWSER_SCREENSHOTS_FOR_MODEL_WIDTH": "768"}):
+            self.assertEqual(load_tinysearch_config()["browser_screenshots_for_model_width"], 768)
+
+    def test_the_models_picture_has_a_floor(self) -> None:
+        self.assertEqual(
+            normalize_config({"browser_screenshots_for_model_width": 320})["browser_screenshots_for_model_width"],
+            320,
+        )
+        for width in (319, 0, -1):
+            with self.subTest(width=width), self.assertRaises(ValueError):
+                normalize_config({"browser_screenshots_for_model_width": width})
+
+    def test_the_models_picture_keeps_the_captures_shape_and_never_grows(self) -> None:
+        self.assertEqual(bt.model_screenshot_size(1280, 720, 640), (640, 360))
+        self.assertEqual(bt.model_screenshot_size(1280, 720, 1000), (1000, 562))
+        self.assertIsNone(bt.model_screenshot_size(1280, 720, 1280))
+        self.assertIsNone(bt.model_screenshot_size(1280, 720, 1920))
+        self.assertIsNone(bt.model_screenshot_size(1280, 720, 0))
+
+    def test_the_pointer_moves_with_the_picture(self) -> None:
+        self.assertEqual(
+            bt.scale_cursor({"x": 224, "y": 199, "pressed": True}, 0.5),
+            {"x": 112, "y": 100, "pressed": True},
+        )
+        self.assertIsNone(bt.scale_cursor(None, 0.5))
+
 
 class ResolveActArgumentsTests(unittest.TestCase):
     def test_every_folded_action_is_routable(self) -> None:
@@ -612,6 +646,64 @@ class CallToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(on.screenshot, shot)
         self.assertIsNone(closed.screenshot)
         self.assertEqual(session.screenshot.await_count, 1)
+
+    async def _view(self, config: dict, model_shot: bt.Screenshot | None = "same") -> tuple:
+        session = MagicMock()
+        session.look = AsyncMock(return_value="page")
+        shot = bt.Screenshot(b"jpeg", 1280, 720)
+        session.screenshot = AsyncMock(return_value=shot)
+        session.model_screenshot = AsyncMock(return_value=shot if model_shot == "same" else model_shot)
+        with patch.object(bt, "get_session", return_value=session):
+            view = await bt.call_tool_view("look", normalize_config(config))
+        return view, shot, session
+
+    async def test_for_the_model_alone_there_is_no_picture_for_the_person(self) -> None:
+        small = bt.Screenshot(b"small", 640, 360)
+        view, _shot, session = await self._view(
+            {"browser_screenshots_for_model": True, "browser_screenshots_for_model_width": 640}, small
+        )
+        self.assertIsNone(view.screenshot)
+        self.assertIs(view.model_screenshot, small)
+        self.assertEqual(session.model_screenshot.await_args.args[1], 640)
+
+    async def test_with_both_on_the_view_carries_both_pictures(self) -> None:
+        small = bt.Screenshot(b"small", 640, 360)
+        view, shot, _session = await self._view(
+            {"browser_screenshots": True, "browser_screenshots_for_model": True,
+             "browser_screenshots_for_model_width": 640}, small
+        )
+        self.assertIs(view.screenshot, shot)
+        self.assertIs(view.model_screenshot, small)
+
+    async def test_without_the_model_setting_no_copy_is_made(self) -> None:
+        view, shot, session = await self._view({"browser_screenshots": True})
+        self.assertIs(view.screenshot, shot)
+        self.assertIsNone(view.model_screenshot)
+        session.model_screenshot.assert_not_awaited()
+
+    async def test_a_failed_copy_leaves_the_model_without_a_picture_not_the_action_failed(self) -> None:
+        view, shot, _session = await self._view(
+            {"browser_screenshots": True, "browser_screenshots_for_model": True,
+             "browser_screenshots_for_model_width": 640}, None
+        )
+        self.assertEqual(view.text, "page")
+        self.assertIs(view.screenshot, shot)
+        self.assertIsNone(view.model_screenshot)
+
+    async def test_a_scaling_error_is_no_picture(self) -> None:
+        session = bt.BrowserSession(normalize_config())
+        session._scale = AsyncMock(side_effect=RuntimeError("canvas"))
+        shot = bt.Screenshot(b"jpeg", 1280, 720, {"x": 10, "y": 20, "pressed": True})
+        self.assertIsNone(await session.model_screenshot(shot, 640))
+        self.assertIs(await session.model_screenshot(shot, 1280), shot)
+
+    async def test_the_copy_is_scaled_with_its_pointer(self) -> None:
+        session = bt.BrowserSession(normalize_config())
+        session._scale = AsyncMock(return_value=b"small")
+        shot = bt.Screenshot(b"jpeg", 1280, 720, {"x": 640, "y": 360, "pressed": True})
+        small = await session.model_screenshot(shot, 320)
+        session._scale.assert_awaited_once_with(b"jpeg", 320, 180)
+        self.assertEqual(small, bt.Screenshot(b"small", 320, 180, {"x": 160, "y": 90, "pressed": True}))
 
     def test_the_cursor_tip_sits_on_the_point_and_dips_when_pressed(self) -> None:
         resting = bt.cursor_style(100, 50, pressed=False)
@@ -929,17 +1021,39 @@ class McpAdapterOwnershipTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(image.meta, {"tinysearch/screenshot": {
             "width": 1280, "height": 720, "cursor": {"x": 5, "y": 6, "pressed": True}}})
 
-    async def test_for_the_model_the_screenshot_is_marked_for_both(self) -> None:
+    async def _images(self, view: bt.BrowserView) -> list:
         from tinysearch.servers import mcp_server
 
-        config = normalize_config({"browser_screenshots_for_model": True})
         with patch("tinysearch.services.browser_tool_service.call_tool_view",
-                   AsyncMock(return_value=bt.BrowserView("- Page URL: x", bt.Screenshot(
-                       b"\xff\xd8jpeg", 1280, 720, None)))), \
-                patch.object(mcp_server, "load_tinysearch_config", return_value=config):
+                   AsyncMock(return_value=view)):
             result = await mcp_server._browser("look")
-        _text, image = result.content
+        return result.content[1:]
+
+    async def test_a_picture_for_the_model_alone_is_marked_for_both(self) -> None:
+        small = bt.Screenshot(b"\xff\xd8small", 640, 360, {"x": 3, "y": 4, "pressed": False})
+        (image,) = await self._images(bt.BrowserView("x", None, small))
         self.assertEqual(image.annotations.audience, ["user", "assistant"])
+        self.assertEqual(image.meta["tinysearch/screenshot"],
+                         {"width": 640, "height": 360, "cursor": {"x": 3, "y": 4, "pressed": False}})
+
+    async def test_with_both_on_the_person_and_the_model_get_their_own_picture(self) -> None:
+        full = bt.Screenshot(b"\xff\xd8full", 1280, 720, None)
+        small = bt.Screenshot(b"\xff\xd8small", 640, 360, None)
+        user, model = await self._images(bt.BrowserView("x", full, small))
+        self.assertEqual(user.annotations.audience, ["user"])
+        self.assertEqual(user.meta["tinysearch/screenshot"]["width"], 1280)
+        self.assertEqual(model.annotations.audience, ["assistant"])
+        self.assertEqual(model.meta["tinysearch/screenshot"]["width"], 640)
+
+    async def test_a_full_size_picture_for_both_is_sent_once(self) -> None:
+        full = bt.Screenshot(b"\xff\xd8full", 1280, 720, None)
+        (image,) = await self._images(bt.BrowserView("x", full, full))
+        self.assertEqual(image.annotations.audience, ["user", "assistant"])
+
+    async def test_when_the_models_copy_fails_the_person_still_gets_theirs(self) -> None:
+        full = bt.Screenshot(b"\xff\xd8full", 1280, 720, None)
+        (image,) = await self._images(bt.BrowserView("x", full, None))
+        self.assertEqual(image.annotations.audience, ["user"])
 
     async def test_without_a_screenshot_it_is_text_alone(self) -> None:
         from tinysearch.servers import mcp_server
@@ -984,3 +1098,76 @@ class PageMovesOnTests(unittest.IsolatedAsyncioTestCase):
 
         with self.assertRaises(RuntimeError):
             await _scroll_position(Page())
+
+
+def _jpeg_size(data: bytes) -> tuple[int, int]:
+    """Width and height from a JPEG's start-of-frame marker."""
+    i = 2
+    while i < len(data):
+        marker, length = data[i + 1], int.from_bytes(data[i + 2:i + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + length
+    raise ValueError("no start-of-frame marker")
+
+
+def _browser_installed(name: str) -> bool:
+    try:
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as playwright:
+            return Path(getattr(playwright, name).executable_path).exists()
+    except Exception:
+        return False
+
+
+_PAGE = "<body style='margin:0;background:#fff'><h1 style='font:48px sans-serif'>Scaled</h1><button>Go</button></body>"
+
+
+@unittest.skipUnless(_browser_installed("chromium"), "Playwright's Chromium is not installed")
+class ModelScreenshotInBrowserTests(unittest.IsolatedAsyncioTestCase):
+    async def test_the_models_copy_is_a_smaller_jpeg_made_out_of_sight(self) -> None:
+        session = bt.BrowserSession(normalize_config({"browser_url": ""}))
+        try:
+            page = await session.page()
+            await page.set_content(_PAGE)
+            shot = await session.screenshot()
+            self.assertEqual(_jpeg_size(shot.data), (1280, 720))
+            small = await session.model_screenshot(shot, 640)
+            self.assertEqual((small.width, small.height), (640, 360))
+            self.assertEqual(_jpeg_size(small.data), (640, 360))
+            # A second picture reuses the scaling page.
+            scaler = session._scaler
+            again = await session.model_screenshot(shot, 400)
+            self.assertEqual(_jpeg_size(again.data), (400, 225))
+            self.assertIs(session._scaler, scaler)
+            # The scaling page is in a context of its own: no extra tab.
+            self.assertIn("Open tabs:\n0: about:blank", await session.tabs("list"))
+            self.assertNotIn("1:", await session.tabs("list"))
+            self.assertIsNot(scaler.context, session._context)
+        finally:
+            await session.close()
+        self.assertIsNone(session._scaler)
+
+
+@unittest.skipUnless(_browser_installed("firefox"), "Playwright's Firefox is not installed")
+class ModelScreenshotInFirefoxTests(unittest.IsolatedAsyncioTestCase):
+    async def test_the_scaling_runs_in_firefox_too(self) -> None:
+        from playwright.async_api import async_playwright
+
+        async with async_playwright() as playwright:
+            try:
+                browser = await playwright.firefox.launch(headless=True)
+            except Exception as exc:
+                self.skipTest(f"Playwright's Firefox does not start here: {str(exc).splitlines()[0]}")
+            try:
+                page = await browser.new_page(viewport={"width": 1280, "height": 720})
+                await page.set_content(_PAGE)
+                data = await page.screenshot(type="jpeg", quality=55, scale="css")
+                session = bt.BrowserSession(normalize_config())
+                session._page = page
+                small = await session.model_screenshot(bt.Screenshot(data, 1280, 720), 512)
+                await session._close_scaler()
+            finally:
+                await browser.close()
+        self.assertEqual(_jpeg_size(small.data), (512, 288))

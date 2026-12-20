@@ -1,0 +1,6 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2933; background: #f5f6f8; }
+header { background: #1f2937; color: #fff; padding: 14px 32px; font-size: 18px; display: flex; align-items: center; justify-content: space-between; }
+main { padding: 24px 32px; }
+button { font: inherit; }
+.card { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 16px; }

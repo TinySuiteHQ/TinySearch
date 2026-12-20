@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Workspace</title><link rel="stylesheet" href="base.css">
+<style>
+  .shell { display: flex; flex-direction: row-reverse; min-height: calc(100vh - 51px); }
+  nav { width: 220px; background: #fff; border-left: 1px solid #dde1e6; padding: 20px; }
+  nav a { display: block; padding: 8px 0; color: #374151; text-decoration: none; font-size: 14px; }
+  .content { flex: 1; padding: 24px 32px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .cards .card { height: 120px; font-size: 14px; }
+</style></head>
+<body>
+<header><span>Workspace</span></header>
+<div class="shell">
+  <nav><a href="#">Home</a><a href="#">Projects</a><a href="#">Reports</a><a href="#">Team</a><a href="#">Settings</a></nav>
+  <div class="content">
+    <h1 style="font-size:24px;margin-top:0">Recent projects</h1>
+    <div class="cards">
+      <div class="card">Coastal survey</div><div class="card">Pond inventory</div>
+      <div class="card">Trail counts</div><div class="card">Seed bank</div>
+    </div>
+  </div>
+</div>
+</body></html>

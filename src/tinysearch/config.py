@@ -74,6 +74,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "browser_response_char_budget": 20000,
     "browser_screenshots": False,
     "browser_screenshots_for_model": False,
+    "browser_screenshots_for_model_width": 1280,
     "site_icons": False,
     "browser_idle_shutdown_seconds": 300.0,
     "browser_action_timeout_seconds": 10.0,
@@ -86,6 +87,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
 }
 
 SUPPORTED_BROWSER_BACKENDS = ("off", "playwright")
+
+# The narrowest picture browser_screenshots_for_model_width may ask for, in pixels.
+MIN_MODEL_SCREENSHOT_WIDTH = 320
 
 # Earlier names of settings, still accepted, and readable as attributes of
 # TinySearchConfig.
@@ -110,6 +114,7 @@ _INT_FIELDS = {
     "browser_response_char_budget",
     "browser_snapshot_depth",
     "browser_max_sessions",
+    "browser_screenshots_for_model_width",
 }
 _FLOAT_FIELDS = {
     "chunk_rrf_cutoff",
@@ -186,6 +191,11 @@ def normalize_config(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
             raise ValueError(
                 f"tinysearch config {key} must be zero (unlimited) or positive"
             )
+    if config["browser_screenshots_for_model_width"] < MIN_MODEL_SCREENSHOT_WIDTH:
+        raise ValueError(
+            "tinysearch config browser_screenshots_for_model_width must be at least "
+            f"{MIN_MODEL_SCREENSHOT_WIDTH}"
+        )
     if config["scrape_fallback_min_words"] < 0:
         raise ValueError(
             "tinysearch config scrape_fallback_min_words must be zero "

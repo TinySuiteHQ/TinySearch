@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Usage report</title><link rel="stylesheet" href="base.css">
+<style> main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } canvas { display: block; } </style></head>
+<body>
+<header><span>Usage report</span></header>
+<main>
+  <div class="card"><canvas id="bars" width="560" height="380"></canvas></div>
+  <div class="card"><canvas id="line" width="560" height="380"></canvas></div>
+</main>
+<script>
+  const font = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  const bars = document.getElementById("bars").getContext("2d");
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+  const values = [35, 42, 38, 61, 54, 47];
+  bars.font = `600 14px ${font}`; bars.fillStyle = "#111827"; bars.fillText("Monthly sessions (thousands)", 20, 24);
+  const base = 340, scale = 4;
+  values.forEach((v, i) => {
+    const x = 40 + i * 85;
+    bars.fillStyle = "#3b82f6"; bars.fillRect(x, base - v * scale, 50, v * scale);
+    bars.fillStyle = "#374151"; bars.font = `12px ${font}`;
+    bars.fillText(String(v), x + 17, base - v * scale - 6);
+    bars.fillText(months[i], x + 14, base + 18);
+  });
+  const line = document.getElementById("line").getContext("2d");
+  line.font = `600 14px ${font}`; line.fillStyle = "#111827"; line.fillText("Weekly signups", 20, 24);
+  const points = [310, 280, 295, 240, 260, 205, 190, 175];
+  line.strokeStyle = "#d1d5db"; line.beginPath(); line.moveTo(40, 340); line.lineTo(540, 340); line.stroke();
+  line.strokeStyle = "#ef4444"; line.lineWidth = 2; line.beginPath();
+  points.forEach((v, i) => { const x = 50 + i * 68, y = 340 - (400 - v); i ? line.lineTo(x, y) : line.moveTo(x, y); });
+  line.stroke();
+  line.fillStyle = "#ef4444";
+  points.forEach((v, i) => { line.beginPath(); line.arc(50 + i * 68, 340 - (400 - v), 4, 0, 7); line.fill(); });
+</script>
+</body></html>
